@@ -59,7 +59,7 @@ go test -race ./...  # race 분석이 가능한 플랫폼/설정에서
 - Portfolio 기존 경력/프로젝트 자료 회귀 검사
 - 개인정보·토큰 커밋 방지(`.gitignore` + git diff 검토; 향후 필요 시 secret scan)
 - push의 변경 경로별 CI 트리거: `apps/web/**` + `content/lab/**` + `content/writing/**` → Web QA/배포, `apps/api/**` → Backend QA/배포. Entry·Guide·하네스 검사 변경 → Harness QA만 실행한다. `labs/**`·docs/templates-only는 두 앱 workflow 대상이 아니다. Lab 전용 CI는 현재 없으므로 실험별 로컬 검사를 기록한다. PR은 main/develop 대상일 때 경로와 관계없이 Web/API/Harness QA를 모두 실행해 필수 검사 누락으로 Pending이 남지 않게 한다. 문서만 바뀐 PR도 세 QA가 실행되며 PR 배포는 하지 않는다.
-- GitHub Actions에서는 PR에 배포하지 않는다. 기존 main=Production, develop=Preview 의미 유지.
+- GitHub Actions에서 main push의 해당 영역 변경만 배포한다. develop push와 PR은 품질 검사만 실행한다.
 
 ## 의존성과 CI 유지
 
@@ -79,9 +79,9 @@ Web/API의 공유 `CLOUDFLARE_FRONTEND_API_TOKEN`은 기존 통합 결정을 유
 - Markdown의 코드 블록/긴 표/이미지 대체 텍스트/외부 링크
 - 새 글 deep link 직접 접근과 브라우저 새로고침
 - `?lang=en` UI에서 한국어 글만 있는 경우 언어 표시/폴백
-- 기존 Cloudflare Access Preview 보호, `workers.dev`/preview URL 공개 범위
+- `workers.dev`와 버전 미리보기 URL의 비활성화 상태
 - Clarity 동의(동의 전 미로딩), R2 이미지, 리다이렉션/SEO 경로
-- `apps/web/scripts/check-deployment.mjs`는 프로젝트의 HTTPS 호스트 네 개 또는 숫자 HTTP loopback만 검사한다. URL 내 자격 증명과 원격 비표준 포트는 거절하며 redirect를 따라가지 않는다. `--protected`의 Access 판정도 파싱한 HTTPS hostname을 사용한다.
+- `apps/web/scripts/check-deployment.mjs`는 프로젝트의 운영 HTTPS 호스트 또는 숫자 HTTP loopback만 검사한다. URL 내 자격 증명과 원격 비표준 포트는 거절하며 redirect를 따라가지 않는다.
 
 ## 브라우저 보안 헤더
 
@@ -91,7 +91,9 @@ Static Assets의 `_headers`는 frame/object 차단과 함께 `base-uri 'none'`, 
 
 운영 HTML에는 Cloudflare의 Web Analytics와 inline JavaScript Detections가 주입된다. 후자의 nonce 없는 inline bootstrap은 엄격한 `script-src`에서 차단된다. 강제 적용 전 동적 nonce 등 주입 스크립트와의 호환 경로를 검증하며, 통과시키기 위해 `unsafe-inline`을 추가하거나 보안 감지를 끄지 않는다. [Cloudflare의 CSP 제약](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/), [Web Analytics CSP](https://developers.cloudflare.com/web-analytics/faq/)를 따른다. 로컬 대조군·헤더 검사를 실제 edge 주입 또는 Clarity 수집 검증으로 대체하지 않는다.
 
-분석 동의는 `src/analytics.ts`가 저장·동기화한다. 다른 문서의 localStorage 변경·삭제도 반영하며, 철회 시 Clarity에 `consentv2` denied와 `stop`을 전달하고 방문 API 쿠키를 철회한다. 저장이 실패하면 이전 허용값 제거를 시도하고 현재 페이지 선택을 적용한다. 저장된 허용값은 저장소에 쓸 수 있을 때만 자동 적용한다. [Clarity ConsentV2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2)의 denied는 제한된 무쿠키 추적을 허용하므로 그것만으로 분석 종료를 주장하지 않는다.
+분석 동의는 `src/analytics.ts`가 저장·동기화한다. 다른 문서의 localStorage 변경·삭제도 반영하며, 철회 시 Clarity에 `consentv2` denied와 `stop`을 전달하고 방문 API 쿠키를 철회한다. 저장이 실패하면 이전 허용값 제거를 시도하고 현재 페이지 선택을 적용한다. Clarity와 방문 등록은 실행 직전에 저장된 허용과 철회 가능한 저장소를 확인한다. [Clarity ConsentV2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2)의 denied는 제한된 무쿠키 추적을 허용하므로 그것만으로 분석 종료를 주장하지 않는다.
+
+복귀한 문서는 persisted pageshow에서 동의를 다시 읽는다. 방문 합계 조회에는 쿠키를 보내지 않는다. Web Locks를 사용할 수 있으면 같은 출처 탭의 쿠키 설정·만료를 순서대로 처리하고, 성공 응답이 확인된 만료만 localStorage에 표시한다. 새 방문 등록 전에 표시를 무효화한다. 철회 실패는 성공으로 표시하지 않으며 네트워크 복귀, 거절 재선택 또는 저장된 거절로 다음 문서를 열 때 재시도한다. Web Locks나 저장소를 사용할 수 없으면 거절 상태에서 같은 만료 요청을 보수적으로 다시 보낼 수 있다. [로컬 브라우저 검증](10-release-qa.md)
 
 ## 콘텐츠 보안/개인정보
 
@@ -118,6 +120,6 @@ Static Assets의 `_headers`는 frame/object 차단과 함께 `base-uri 'none'`, 
 
 ## 현재 작업과 과거 이전 단계의 배포 경계
 
-Phase 1~4의 로컬 작업 제한은 당시 승인 범위다. 이후 모노레포가 운영에 반영된 상태는 [이전 기록의 후속 상태](04-migration-plan.md)에 구분했다. 현재 작업은 사용자 요청과 AGENTS를 따르며 과거의 일회성 배포 승인을 재사용하지 않는다. PR에는 배포하지 않고, docs/templates/labs-only 변경은 앱 workflow 대상이 아니다. Web/API 변경을 main/develop에 push하면 해당 배포 workflow가 실행될 수 있으므로 push·배포 승인과 영향을 함께 확인한다. 배포 조건을 임의로 바꾸거나 테스트를 비활성화하지 않는다.
+Phase 1~4의 로컬 작업 제한은 당시 승인 범위다. 이후 모노레포가 운영에 반영된 상태는 [이전 기록의 후속 상태](04-migration-plan.md)에 구분했다. 현재 작업은 사용자 요청과 AGENTS를 따르며 과거의 일회성 배포 승인을 재사용하지 않는다. PR에는 배포하지 않고, docs/templates/labs-only 변경은 앱 workflow 대상이 아니다. Web/API 변경을 main에 push하면 해당 운영 배포 workflow가 실행될 수 있다. develop push는 품질 검사만 실행한다. 배포 조건을 임의로 바꾸거나 테스트를 비활성화하지 않는다.
 
 Phase 2에서 기본 경로·Notes·없는 경로 UI와 양언어 App 렌더링 검사를 구현했다. 실제 Chrome 검증과 Phase 1에서 이어지는 미검증 범위는 [Phase 2 기록](../archive/work-records/11-phase2-pages-record-2026-10-14.md)에 구분했다. Phase 3에서 Markdown 계약·글 상세·초안 dist 제외·실패 빌드 검사를 추가했다. [Phase 3 기록](../archive/work-records/12-phase3-content-record-2026-10-14.md)에 로컬 검사와 잔여 위험을 구분한다.

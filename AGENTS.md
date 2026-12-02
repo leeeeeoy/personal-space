@@ -17,9 +17,9 @@ Home/Portfolio/Lab/Writing과 Notes 호환 경로, Markdown 목록·상세를 �
 
 ## 절대 지킬 규칙
 
-- 사용자가 승인하지 않은 push, Production/Preview 배포, Cloudflare 리소스 삭제·이전, GitHub 저장소 변경, Secrets 변경을 실행하지 않는다.
+- 사용자가 승인하지 않은 push, Production 배포, Cloudflare 리소스 삭제·이전, GitHub 저장소 변경, Secrets 변경을 실행하지 않는다.
 - Cloudflare 작업은 프로젝트에 Wrangler 설정이 있으면 Wrangler를 사용하고, 없으면 cf CLI를 사용한다. 작업 범위는 현재 사용자 지시를 따르며 과거 세션의 일회성 승인을 다음 작업에 자동 적용하지 않는다.
-- 기존 `leeeeeoy.xyz`, `preview-portfolio.leeeeeoy.xyz`, `portfolio.leeeeeoy.xyz`, `www.leeeeeoy.xyz`의 라우팅·접근 제어를 의도치 않게 변경하지 않는다.
+- 기존 `leeeeeoy.xyz`, `portfolio.leeeeeoy.xyz`, `www.leeeeeoy.xyz`의 라우팅·접근 제어를 의도치 않게 변경하지 않는다.
 - 확인된 운영 경력과 개인 실험 결과를 섞거나, 측정하지 않은 수치를 사실로 쓰지 않는다.
 - 개인정보·회사 비공개 데이터·인증 정보는 커밋하지 않는다. `docs/guides/06-quality-and-safety.md`를 확인한다.
 - 현 단계에서는 인증, 회원, 댓글, 관리자 UI, CMS, DB 추가, SSR 프레임워크 전환을 구현하지 않는다.
@@ -51,7 +51,7 @@ Home/Portfolio/Lab/Writing과 Notes 호환 경로, Markdown 목록·상세를 �
 - router·전역 상태관리·Axios·UI/애니메이션 프레임워크·범용 추상화는 실제 요구 전 추가하지 않는다. 앱과 실험은 서로 직접 참조하지 않는다.
 - 2026-10-25 사용자 승인으로 기존 D1에 방문 집계를 추가한다. 경력·글 API 의존은 추가하지 않는다. 집계·개인정보·개발·릴리스 계약은 [API README](apps/api/README.md)를 따른다.
 - API는 Worker/Hono, `/api/*` JSON, Web Standard API와 단순 SQL을 유지한다. ORM·불필요한 Domain/Service/Repository 계층을 추가하지 않는다.
-- Web Node 26 / API CI Node 22와 앱별 lockfile을 유지한다. PR은 배포하지 않고 main Production / develop 웹·API Preview 정책을 유지한다.
+- Web Node 26 / API CI Node 22와 앱별 lockfile을 유지한다. Production 배포는 main push에서만 실행한다. develop push와 PR은 품질 검사만 실행한다.
 - 기존 공개 연락처·경력 데이터는 기능 보존 범위에서 그대로 둔다. 개인정보를 새 문서에 복제하거나 새 공개 범위를 추가하지 않는다.
 - Entry는 루트 진입 파일과 docs 인덱스, 현행 Guides는 `docs/guides/`, 과거 작업·검증은 `docs/archive/`, 양식은 `templates/`에 둔다. Archive의 유효한 결정은 Guide에서 참조하되 과거 Pages·단일 페이지 제한·Backend 삭제 제안을 현재 지침으로 실행하지 않는다.
 

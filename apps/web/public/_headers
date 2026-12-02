@@ -9,8 +9,5 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-https://preview-portfolio.leeeeeoy.xyz/*
-  X-Robots-Tag: noindex, nofollow
-
 /flutter_service_worker.js
   Cache-Control: no-store

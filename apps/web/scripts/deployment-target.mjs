@@ -4,7 +4,6 @@ const hosts = new Set([
   'leeeeeoy.xyz',
   'portfolio.leeeeeoy.xyz',
   'www.leeeeeoy.xyz',
-  'preview-portfolio.leeeeeoy.xyz',
 ])
 
 export function deploymentTarget(value) {

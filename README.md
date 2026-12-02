@@ -108,12 +108,12 @@ npm test
 
 ## CI/CD
 
-GitHub Actions는 변경된 영역만 검사하고 배포합니다.
+GitHub Actions는 push의 변경 경로를 기준으로 검사합니다. main·develop 대상 PR에는 Web·API·문서 품질 검사가 모두 실행됩니다.
 
 - `apps/web/**`, `content/lab/**`, `content/writing/**`: 웹 검사와 배포 대상. 콘텐츠 검증은 Vite build에서 수행합니다.
 - `apps/api/**`: test, typecheck 후 Workers 배포
 - `main`: Production
-- `develop`: Web·API Preview (방문 합계는 격리 D1 읽기 전용)
+- `develop`: 품질 검사만 실행
 
 작업 브랜치는 `develop`에 squash merge하고, 검증된 `origin/develop`을 `main`에
 `git merge --ff-only`로 승격합니다. 작업 전 로컬 main/develop도 각 원격 브랜치로
@@ -133,7 +133,7 @@ fast-forward 동기화하며, develop이 main보다 앞선 상태를 되돌리�
                     └─ /api/visits ──▶ API Worker ──▶ 기존 D1
 ```
 
-방문 합계는 읽기 전용으로 조회하며, 등록은 새 분석 동의가 있을 때만 수행합니다. Preview는 격리 D1 합계만 읽습니다. 경력·글은 API에서 가져오지 않습니다.
+방문 합계는 읽기 전용으로 조회하며, 등록은 새 분석 동의가 있을 때만 수행합니다. 경력·글은 API에서 가져오지 않습니다.
 
 현재 지침은 [AGENTS](AGENTS.md), 경계는 [ARCHITECTURE](ARCHITECTURE.md), 상세 문서는 [docs 인덱스](docs/README.md)를 참고합니다.
 작업별 진단·리뷰·보안 점검과 문서 전용 검사는 [에이전트 작업 안내](docs/guides/08-agent-workflow.md)를 따릅니다.
@@ -142,9 +142,8 @@ fast-forward 동기화하며, develop이 main보다 앞선 상태를 되돌리�
 ## Workers 운영
 
 - `apps/web/wrangler.jsonc`로 정적 파일만 배포합니다. Worker 서버 코드와 DB 바인딩은 없습니다.
-- `develop`: `preview-portfolio.leeeeeoy.xyz`에 배포하며 Cloudflare Access로 소유자만 접근합니다.
 - `main`: `leeeeeoy.xyz` Workers Custom Domain으로 제공합니다. `www.leeeeeoy.xyz`와 기존 `portfolio.leeeeeoy.xyz`는 경로·쿼리를 유지해 대표 주소로 301 이동합니다. Pages 삭제·이전 Firebase Hosting 비활성화는 기존 README에 기록된 이력이며 이번 로컬 이전에서 관리 상태를 재조회하지 않았습니다.
-- `workers.dev`와 버전 미리보기 URL은 비활성화해 Access 우회를 막습니다.
+- `workers.dev`와 버전 미리보기 URL은 비활성화합니다.
 - `_headers`는 보안 헤더와 해시 파일의 1년 브라우저 캐시를 설정합니다. HTML은 기본 재검증 정책을 유지합니다.
 - 운영 장애 시 검증된 이전 Worker 버전을 재배포하거나 rollback합니다. Pages로 자동 복귀하지 않습니다.
 - 이전 Flutter의 서비스 워커 URL에는 등록 해제용 파일을 제공하며 `no-store`로 응답합니다. 새 앱은 서비스 워커를 등록하지 않습니다.
@@ -156,15 +155,14 @@ fast-forward 동기화하며, develop이 main보다 앞선 상태를 되돌리�
 node scripts/check-deployment.mjs https://leeeeeoy.xyz
 node scripts/check-deployment.mjs https://www.leeeeeoy.xyz --redirect-to=https://leeeeeoy.xyz
 node scripts/check-deployment.mjs https://portfolio.leeeeeoy.xyz --redirect-to=https://leeeeeoy.xyz
-node scripts/check-deployment.mjs https://preview-portfolio.leeeeeoy.xyz --protected
 ```
 
-이 검증은 운영 경로·헤더·배포 파일을 확인합니다. 미리보기에서는 익명 Access 응답을 확인하며, 소유자 로그인은 브라우저에서 별도로 확인합니다. GitHub 호스팅 러너는 기존 Cloudflare 보안 설정에 의해 Managed Challenge를 받을 수 있어 이 외부 접속 검증을 CI의 배포 성공 조건에는 넣지 않습니다.
+이 검증은 운영 경로·헤더·배포 파일을 확인합니다. GitHub 호스팅 러너는 기존 Cloudflare 보안 설정에 의해 Managed Challenge를 받을 수 있어 이 외부 접속 검증을 CI의 배포 성공 조건에는 넣지 않습니다.
 
 ## 운영과 로컬 자료의 경계
 
-`main`은 운영, `develop`은 Access로 보호한 Preview입니다. PR은 검사만 수행하고,
-배포 승격과 복구는 위의 squash/fast-forward 절차를 따릅니다. 구형 GitHub Pages는
+운영 배포는 `main` push에서만 실행합니다.
+배포와 복구 절차는 [릴리스 QA](docs/guides/10-release-qa.md)를 따릅니다. 구형 GitHub Pages는
 사용자 승인으로 해제했으며, 저장소 이름 변경과 별개로 운영 도메인은 유지합니다.
 
 운영 `VISIT_HASH_SECRET`은 일반 텍스트 변수가 아닌 Worker의 **Secret**으로 보관합니다.

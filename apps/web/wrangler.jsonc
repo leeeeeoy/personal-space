@@ -24,29 +24,5 @@
       "pattern": "portfolio.leeeeeoy.xyz",
       "custom_domain": true
     }
-  ],
-  "env": {
-    "preview": {
-      "name": "leeeeeoy-portfolio-frontend-preview",
-      "workers_dev": false,
-      "preview_urls": false,
-      "routes": [
-        {
-          "pattern": "preview-portfolio.leeeeeoy.xyz",
-          "custom_domain": true
-        }
-      ],
-      "assets": {
-        "directory": "./dist",
-        "not_found_handling": "single-page-application"
-      },
-      "observability": {
-        "enabled": true,
-        "traces": {
-          "enabled": true,
-          "head_sampling_rate": 0.01
-        }
-      }
-    }
-  }
+  ]
 }

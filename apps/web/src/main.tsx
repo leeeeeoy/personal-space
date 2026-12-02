@@ -4,7 +4,6 @@ import App from './App'
 import { applyLanguageMetadata } from './content'
 import { legacyPortfolioHref } from './routes'
 import { SCROLL_TARGET_KEY } from './components/SiteChrome'
-import './styles.css'
 
 const { pathname, search, hash } = window.location
 let scrollTarget: string | null = null

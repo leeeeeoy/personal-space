@@ -1,7 +1,31 @@
-import Markdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import { localizedHref, ui } from '../content'
+import { Component, lazy, Suspense, type ReactNode } from 'react'
+import { language, localizedHref, ui } from '../content'
 import { getPost, type Section } from '../posts'
+
+const RecordMarkdown = lazy(() => import('./RecordMarkdown'))
+
+class ArticleBoundary extends Component<
+  { children: ReactNode },
+  { failed: boolean }
+> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed ? (
+      <p className="record-loading" role="alert">
+        {language === 'en'
+          ? 'The article could not load. Reload the page to try again.'
+          : '본문을 불러오지 못했습니다. 새로 고침 후 다시 시도해 주세요.'}
+      </p>
+    ) : (
+      this.props.children
+    )
+  }
+}
 
 export default function RecordPage({
   kind,
@@ -28,7 +52,7 @@ export default function RecordPage({
       </section>
     )
   return (
-    <article className="note-article record-article">
+    <article className={`note-article record-article record-article--${kind}`}>
       {back}
       <header className="record-heading">
         <p className="eyebrow">{kind === 'lab' ? ui.navLab : ui.navWriting}</p>
@@ -52,74 +76,17 @@ export default function RecordPage({
           </ul>
         )}
       </header>
-      <div className="markdown-body">
-        <Markdown
-          skipHtml
-          remarkPlugins={[remarkGfm]}
-          components={{
-            h1: ({ children }) => <h2>{children}</h2>,
-            a: ({ href, children }) => {
-              if (!href) return <span>{children}</span>
-              const external = href && /^(https?:)?\/\//i.test(href)
-              const internal =
-                href &&
-                !external &&
-                !/^[a-z]+:/i.test(href) &&
-                !href.startsWith('#')
-              const url = internal
-                ? new URL(
-                    href,
-                    window.location.origin +
-                      window.location.pathname.replace(/\/?$/, '/'),
-                  )
-                : undefined
-              return (
-                <a
-                  href={
-                    url
-                      ? localizedHref(url.pathname + url.search + url.hash)
-                      : href
-                  }
-                  {...(external
-                    ? { target: '_blank', rel: 'noopener noreferrer' }
-                    : {})}
-                >
-                  {children}
-                </a>
-              )
-            },
-            img: ({ src, alt, title }) =>
-              src ? (
-                <img
-                  src={src}
-                  alt={alt ?? ''}
-                  title={title}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <span>{alt}</span>
-              ),
-            pre: ({ children }) => (
-              <pre role="region" tabIndex={0} aria-label={ui.recordCode}>
-                {children}
-              </pre>
-            ),
-            table: ({ children }) => (
-              <div
-                className="markdown-table"
-                role="region"
-                tabIndex={0}
-                aria-label={ui.recordTable}
-              >
-                <table>{children}</table>
-              </div>
-            ),
-          }}
+      <ArticleBoundary>
+        <Suspense
+          fallback={
+            <p className="record-loading" role="status">
+              {language === 'en' ? 'Loading article…' : '본문을 불러오는 중…'}
+            </p>
+          }
         >
-          {post.body}
-        </Markdown>
-      </div>
+          <RecordMarkdown body={post.body} />
+        </Suspense>
+      </ArticleBoundary>
       <div className="record-end">{back}</div>
     </article>
   )

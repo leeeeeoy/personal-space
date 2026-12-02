@@ -38,6 +38,7 @@ function withBrowser(run) {
   })) {
     Object.defineProperty(globalThis, name, { value, configurable: true })
   }
+  browser.localStorage = storage
   try {
     run({ values, scripts, storage, browser })
   } finally {
@@ -66,8 +67,9 @@ test('saved grants must be revocable; failed denial writes remove stale consent'
 })
 
 test('Clarity is production only; withdrawal stops tracking and regrant reuses the script', () => {
-  withBrowser(({ scripts, browser }) => {
-    browser.location.hostname = 'preview-portfolio.leeeeeoy.xyz'
+  withBrowser(({ values, scripts, browser }) => {
+    values.set(key, 'granted')
+    browser.location.hostname = 'localhost'
     loadClarity()
     assert.equal(scripts.length, 0)
     browser.location.hostname = 'leeeeeoy.xyz'
@@ -88,6 +90,40 @@ test('Clarity is production only; withdrawal stops tracking and regrant reuses t
       ['consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' }],
     ])
     assert.equal(scripts.length, 1)
+  })
+})
+
+test('Clarity checks current consent before adding or restarting its script', () => {
+  withBrowser(({ values, scripts, storage, browser }) => {
+    values.set(key, 'denied')
+    loadClarity()
+    assert.equal(scripts.length, 0)
+    values.set(key, 'granted')
+    loadClarity()
+    assert.equal(scripts.length, 1)
+    const commands = []
+    browser.clarity = (...args) => commands.push(args)
+    values.set(key, 'denied')
+    loadClarity()
+    values.set(key, 'granted')
+    storage.setItem = () => {
+      throw new Error('storage blocked')
+    }
+    loadClarity()
+    assert.deepEqual(commands, [])
+  })
+})
+
+test('a denial saved during the storage write check takes precedence', () => {
+  withBrowser(({ values, scripts, storage }) => {
+    values.set(key, 'granted')
+    const originalSet = storage.setItem
+    storage.setItem = (name, value) => {
+      originalSet(name, value)
+      values.set(key, 'denied')
+    }
+    loadClarity()
+    assert.equal(scripts.length, 0)
   })
 })
 
@@ -113,5 +149,20 @@ test('storage changes and clearing synchronize consent; unrelated events and unm
     values.set(key, 'denied')
     change(key)
     assert.deepEqual(choices, ['denied', null, 'granted'])
+  })
+})
+
+test('persisted pageshow rereads consent and unsubscribe removes the restore listener', () => {
+  withBrowser(({ values, browser }) => {
+    const choices = []
+    const unsubscribe = subscribeConsent((value) => choices.push(value))
+    const show = (persisted) =>
+      browser.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }))
+    values.set(key, 'denied')
+    show(false)
+    show(true)
+    unsubscribe()
+    show(true)
+    assert.deepEqual(choices, ['denied'])
   })
 })

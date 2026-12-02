@@ -1,0 +1,177 @@
+.notes-hero.record-hero {
+  min-height: 0;
+  padding: clamp(var(--space-12), 9vw, 132px) var(--gutter)
+    clamp(var(--space-8), 6vw, 88px);
+  text-align: start;
+}
+
+.record-hero .hero-copy {
+  width: 100%;
+  margin: 0;
+}
+
+.record-hero h1 {
+  margin: 0;
+  font: 760 clamp(4.5rem, 12vw, 10rem) / 0.9 var(--display);
+  letter-spacing: -0.035em;
+}
+
+.record-hero h1 span {
+  display: inline;
+  color: var(--accent);
+}
+
+.record-hero .hero-intro {
+  width: min(100%, 40ch);
+  color: var(--muted);
+  margin: var(--space-6) 0 0;
+}
+
+.notes-hero.record-hero--lab {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: clamp(var(--space-6), 5vw, var(--space-16));
+}
+
+.record-plate {
+  display: block;
+  width: 100%;
+  max-height: 295px;
+  color: var(--metal);
+  opacity: 0.7;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+
+.record-hero--writing h1 {
+  font-weight: 580;
+}
+[data-theme='light'] .record-hero--writing h1 {
+  font-family: var(--editorial);
+  font-weight: 400;
+}
+
+.record-hero--writing .hero-copy {
+  max-width: var(--writing-index);
+  margin-inline: auto;
+}
+
+.section.collection-section {
+  min-height: 0;
+  padding-block: 0 clamp(var(--space-12), 9vw, 136px);
+  background: var(--canvas);
+}
+
+.collection-section .collection-empty,
+.collection-section .record-list {
+  max-width: var(--frame);
+}
+
+.collection-section--writing .collection-empty,
+.collection-section--writing .record-list {
+  max-width: var(--writing-index);
+}
+
+.collection-section .collection-empty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-6);
+  padding-block: var(--space-8);
+}
+
+.collection-empty > h2 {
+  margin: 0;
+}
+.collection-empty > p {
+  grid-column: 1;
+}
+.collection-empty nav {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  gap: var(--space-4);
+  align-self: start;
+}
+.collection-empty nav a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.collection-section .record-list > li {
+  padding-block: var(--space-6);
+}
+.collection-section .record-list time,
+.record-dates {
+  font: 0.86rem / 1.6 var(--mono);
+}
+
+.note-article.record-article {
+  width: min(calc(100% - 2 * var(--gutter)), var(--wide));
+  padding-block: clamp(var(--space-8), 6vw, 88px);
+}
+
+.record-article > .notes-back {
+  display: flex;
+  width: min(100%, var(--reading));
+  margin-inline: auto;
+  align-items: center;
+}
+.record-article .record-heading,
+.record-article .record-end,
+.record-loading {
+  max-width: var(--reading);
+  margin-inline: auto;
+}
+.record-article .record-heading h1 {
+  font: 400 clamp(2.75rem, 6.5vw, 5rem) / 1.06 var(--display);
+}
+:lang(ko) .record-article .record-heading h1 {
+  font-family: var(--korean-display);
+  font-weight: 700;
+  line-height: 1.17;
+  word-break: keep-all;
+}
+.record-heading .record-dates {
+  color: var(--muted);
+}
+.record-article .markdown-body {
+  font-size: clamp(1.05rem, 1.31vw, 1.18rem);
+  line-height: 1.85;
+}
+.record-article .markdown-body > * {
+  max-width: var(--reading);
+  margin-inline: auto;
+}
+.record-article--lab .markdown-body > :is(figure, .markdown-table, pre) {
+  max-width: var(--wide);
+}
+.record-article .markdown-body pre,
+.record-article .markdown-body code,
+.record-article .markdown-table th {
+  background: var(--code-surface);
+}
+.record-article .markdown-body pre {
+  border-radius: 0;
+}
+.record-article .markdown-body figure img {
+  margin-block-end: var(--space-2);
+}
+.record-article figcaption {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 680px) {
+  .notes-hero.record-hero--lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-section .collection-empty {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-empty nav {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}

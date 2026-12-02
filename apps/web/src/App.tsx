@@ -1,5 +1,5 @@
 import { ui } from './content'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   SCROLL_TARGET_KEY,
   SiteFooter,
@@ -12,7 +12,7 @@ import RecordListPage from './pages/RecordListPage'
 import RecordPage from './pages/RecordPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { getPage, portfolioSections } from './routes'
-import { loadVisitStats } from './visits'
+import { loadVisitStats, retryVisitWithdrawal } from './visits'
 
 import {
   getSavedConsent,
@@ -31,7 +31,7 @@ function applyTheme(theme: Theme) {
   document.documentElement.style.colorScheme = theme
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff')
+    ?.setAttribute('content', theme === 'dark' ? '#090b0d' : '#eaebe7')
 }
 
 export default function App() {
@@ -40,6 +40,8 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(() =>
     document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   )
+  const consentRegion = useRef<HTMLElement>(null)
+  const consentOpener = useRef<HTMLButtonElement | null>(null)
   const [, , noteSlug] = window.location.pathname.split('/')
   const page = getPage(window.location.pathname)
 
@@ -52,13 +54,52 @@ export default function App() {
       subscribeConsent((nextConsent) => {
         if (nextConsent !== 'granted') {
           stopClarity()
-          void loadVisitStats('denied')
+          if (consent === 'denied') void retryVisitWithdrawal()
+          else if (nextConsent === 'denied' || consent === 'granted')
+            void loadVisitStats('denied')
         }
+
         setConsent(nextConsent)
         setShowConsent(nextConsent === null)
       }),
-    [],
+    [consent],
   )
+
+  useEffect(() => {
+    function refreshTheme() {
+      try {
+        const stored = localStorage.getItem(THEME_KEY)
+        const next =
+          stored === 'light' || stored === 'dark'
+            ? stored
+            : matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+        applyTheme(next)
+        setTheme(next)
+      } catch {
+        // Keep the current in-memory appearance if storage is unavailable.
+      }
+    }
+    function storageChanged(event: StorageEvent) {
+      if (
+        event.storageArea === window.localStorage &&
+        (event.key === THEME_KEY || event.key === null)
+      )
+        refreshTheme()
+    }
+    function restored(event: PageTransitionEvent) {
+      if (event.persisted) refreshTheme()
+    }
+    window.addEventListener('storage', storageChanged)
+    window.addEventListener('pageshow', restored)
+    window.addEventListener('online', retryVisitWithdrawal)
+    return () => {
+      window.removeEventListener('storage', storageChanged)
+      window.removeEventListener('pageshow', restored)
+      window.removeEventListener('online', retryVisitWithdrawal)
+    }
+  }, [])
 
   useEffect(() => {
     const elements = document.querySelectorAll('[data-reveal]')
@@ -85,29 +126,58 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (page !== 'portfolio') return
+    if (page !== 'portfolio' && page !== 'home') return
 
-    let target: string | undefined = portfolioSections.find(
-      (section) => window.location.hash === `#${section}`,
-    )
-    try {
-      target = sessionStorage.getItem(SCROLL_TARGET_KEY) ?? target
-      sessionStorage.removeItem(SCROLL_TARGET_KEY)
-    } catch {
-      // Direct section links still work when browser storage is unavailable.
+    let target = window.location.hash.slice(1)
+    let storedSection: string | null = null
+    if (page === 'portfolio') {
+      try {
+        storedSection = sessionStorage.getItem(SCROLL_TARGET_KEY)
+        target =
+          portfolioSections.find((section) => section === storedSection) ??
+          target
+      } catch {
+        // Direct section links still work when browser storage is unavailable.
+      }
     }
-    if (target) {
-      const element = document.getElementById(target)
-      requestAnimationFrame(() => element?.scrollIntoView())
+    const element = target && document.getElementById(target)
+    if (element && document.getElementById('content')?.contains(element)) {
+      const frame = requestAnimationFrame(() => {
+        if (storedSection !== null) {
+          try {
+            sessionStorage.removeItem(SCROLL_TARGET_KEY)
+          } catch {
+            // The already resolved target is still usable.
+          }
+        }
+        element.scrollIntoView()
+      })
+      return () => cancelAnimationFrame(frame)
     }
   }, [page])
 
+  useEffect(() => {
+    if (showConsent && consentOpener.current) consentRegion.current?.focus()
+  }, [showConsent])
+
   const chooseConsent = (nextConsent: Consent) => {
     saveConsent(nextConsent)
-    if (nextConsent === 'denied') stopClarity()
+    if (nextConsent === 'denied') {
+      stopClarity()
+      if (consent === 'denied') void retryVisitWithdrawal()
+    }
 
-    setConsent(nextConsent)
-    setShowConsent(false)
+    const savedChoice = nextConsent === 'granted' ? getSavedConsent() : 'denied'
+    setConsent(savedChoice)
+    setShowConsent(savedChoice === null)
+    if (savedChoice === null) {
+      consentRegion.current?.focus()
+      return
+    }
+    const restoreFocus =
+      consentOpener.current ?? document.getElementById('content')
+    consentOpener.current = null
+    restoreFocus?.focus()
   }
 
   const toggleTheme = () => {
@@ -135,27 +205,10 @@ export default function App() {
 
       <SiteHeader page={page} theme={theme} onToggleTheme={toggleTheme} />
 
-      <main id="content" tabIndex={-1}>
-        {page === 'home' && <HomePage />}
-        {page === 'portfolio' && <PortfolioPage />}
-        {(page === 'lab' || page === 'writing') &&
-          (noteSlug ? (
-            <RecordPage kind={page} slug={noteSlug} />
-          ) : (
-            <RecordListPage kind={page} />
-          ))}
-        {page === 'notes' && <NotesPage slug={noteSlug} />}
-        {page === 'not-found' && <NotFoundPage />}
-      </main>
-
-      <SiteFooter
-        page={page}
-        consent={consent}
-        onOpenConsent={() => setShowConsent(true)}
-      />
-
       {showConsent && (
         <aside
+          ref={consentRegion}
+          tabIndex={-1}
           className="consent-banner"
           role="region"
           aria-labelledby="consent-title"
@@ -179,6 +232,29 @@ export default function App() {
           </div>
         </aside>
       )}
+
+      <main id="content" tabIndex={-1}>
+        {page === 'home' && <HomePage theme={theme} />}
+        {page === 'portfolio' && <PortfolioPage />}
+        {(page === 'lab' || page === 'writing') &&
+          (noteSlug ? (
+            <RecordPage kind={page} slug={noteSlug} />
+          ) : (
+            <RecordListPage kind={page} />
+          ))}
+        {page === 'notes' && <NotesPage slug={noteSlug} />}
+        {page === 'not-found' && <NotFoundPage />}
+      </main>
+
+      <SiteFooter
+        page={page}
+        consent={consent}
+        onOpenConsent={(opener) => {
+          consentOpener.current = opener
+          if (showConsent) consentRegion.current?.focus()
+          else setShowConsent(true)
+        }}
+      />
     </>
   )
 }

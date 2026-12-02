@@ -81,4 +81,4 @@ Vite plugin이 build/dev에서 모든 파일을 검증하고 공개 글만 virtu
 
 사용자 승인으로 기존 Worker/D1을 `/api/visits`에 재사용한다. 경력·글 콘텐츠는 정적이며 방문 합계만 API로 읽고, 새 분석 동의가 있을 때만 등록한다. 이 예외는 CMS·인증·댓글 API 도입이 아니다. [집계 계약](../../apps/api/README.md)에 동시성·중복·개인정보·개발·배포 경계를 정리한다. 위 본문의 Backend 미사용 설명은 방문 집계를 제외한 콘텐츠 경계로 해석한다.
 
-2026-10-25 추가 승인: 앱 경로는 `apps/api`로 변경하며 Cloudflare 운영 리소스 이름은 유지한다. `develop` API Preview는 별도 D1을 사용하고 합계만 읽는다. 운영 SQL/migrations는 로컬 보존·Git 제외하며, 공개 CI의 합성 테스트 스키마와 분리한다. Lab 재현용 SQL은 유지한다.
+2026-10-25 추가 승인: 앱 경로는 `apps/api`로 변경하며 Cloudflare 운영 리소스 이름은 유지한다. Production 배포는 main push에서 실행한다. 운영 SQL/migrations는 로컬 보존·Git 제외하며, 공개 CI의 합성 테스트 스키마와 분리한다. Lab 재현용 SQL은 유지한다.

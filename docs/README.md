@@ -25,6 +25,8 @@
 | 테스트·CI·보안·개인정보                          | [06 품질과 안전](guides/06-quality-and-safety.md)                                                                      |
 | 향후 기능 검토                                   | [07 향후 고려사항](guides/07-future-considerations.md) — 현재 구현 승인이 아님                                         |
 | 문서·하네스 수정, 진단·리뷰·보안 점검 절차 선택 | [08 에이전트 작업과 검증](guides/08-agent-workflow.md) |
+| 사이트 지면·토큰·그래픽·시각화 변경              | [09 Design System](guides/09-design-system.md) |
+| 출시 전 브라우저·실기기 검증                     | [10 Release QA](guides/10-release-qa.md) |
 | 새 연구 계획·승인·실행·분석·Brief·이해 대화·재개 | [14 Understanding-First Lab Workflow](guides/14-engineering-lab-workflow.md)                                           |
 
 Guides는 현재 규칙의 원본입니다. 현재 구현 사실은 실제 소스·설정을 기준으로 판단합니다. 운영 상태는 배포 시점에 별도로 확인하며 로컬 검사를 운영 검증으로 대체하지 않습니다.
@@ -43,6 +45,9 @@ Guides는 현재 규칙의 원본입니다. 현재 구현 사실은 실제 소�
 - [20 보안 개선과 검증](archive/work-records/20-security-improvements-2026-10-31.md) — API 자원 제한·의존성·CI/CSP·Lab 로컬 경계와 릴리스 전 잔여 검증
 - [21 보안 개선 릴리스](archive/work-records/21-security-release-2026-10-31.md) — 운영/Preview 버전·CI·HTTP 확인·롤백 기준과 잔여 검증
 - [22 보안 후속 개선과 관측](archive/work-records/22-security-followup-2026-11-02.md) — 동의 철회·설치 hook·Lab 경계·main 필수 검사와 잔여 관측
+- [23 V8 로컬 디자인 통합과 검증](archive/work-records/23-v8-design-integration.md) — 실제 앱, 브라우저와 번들 비교
+- [24 V9 출시 후보 검증](archive/work-records/24-v9-release-hardening.md) — 독립 리뷰, 재현과 수정, 성능·실기기 경계
+- [25 V11 Dark Cinematic 통합](archive/work-records/25-v11-dark-cinematic.md) — 실제 React 통합, 렌더링 예산과 브라우저 확인
 - [기존 포트폴리오 개편 문서](archive/portfolio-renewal/README.md) — 과거 Pages·단일 페이지 제안 포함
 - [최초 모노레포 제안 진입 문서](archive/migration-proposal/00-READ-ME-FIRST.md)
 
