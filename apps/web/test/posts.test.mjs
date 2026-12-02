@@ -15,7 +15,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server'
 import { build, createServer } from 'vite'
 import { collectPosts, parsePost, publishPosts } from '../scripts/content.ts'
 
@@ -145,6 +145,12 @@ test('collection sorts dates, separates namespaces and rejects invalid drafts, d
   }
 })
 
+async function renderArticle(App) {
+  const stream = await renderToReadableStream(createElement(App))
+  await stream.allReady
+  return new Response(stream).text()
+}
+
 test('isolated Vite dev/build publishes only validated posts and renders safe Markdown in both UIs', async () => {
   const root = await realpath(
     await mkdtemp(join(tmpdir(), 'leeeeeoy-content-app-')),
@@ -210,7 +216,7 @@ test('isolated Vite dev/build publishes only validated posts and renders safe Ma
       const { default: App } = await server.ssrLoadModule('/src/App.tsx')
       const { applyLanguageMetadata } =
         await server.ssrLoadModule('/src/content.ts')
-      const article = renderToStaticMarkup(createElement(App))
+      const article = await renderArticle(App)
       for (const element of [
         '<strong>',
         '<em>',
@@ -279,10 +285,7 @@ test('isolated Vite dev/build publishes only validated posts and renders safe Ma
       globalThis.window.location = new URL(
         'https://leeeeeoy.xyz/writing/fixture/',
       )
-      assert.match(
-        renderToStaticMarkup(createElement(App)),
-        /WRITING_ONLY_FIXTURE/,
-      )
+      assert.match(await renderArticle(App), /WRITING_ONLY_FIXTURE/)
       globalThis.window.location = new URL(
         'https://leeeeeoy.xyz/lab/private-draft/',
       )

@@ -110,30 +110,53 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         (experienceSection.match(/class="experience-details"/g) ?? []).length,
         translations[language].experiences.length,
       )
-      const impactSection = portfolio
-        .split('class="impact-grid"')[1]
-        ?.split('</section>')[0]
-      assert.ok(impactSection)
-      assert.equal((impactSection.match(/<article/g) ?? []).length, 4)
-      assert.doesNotMatch(impactSection, /<dl|<dt|<dd/)
+      const selected = portfolio
+        .split('class="engineering-stories"')[1]
+        ?.split('<section class="section" id="experience"')[0]
+      assert.ok(selected)
+      assert.equal((selected.match(/<article /g) ?? []).length, 5)
       for (const impact of translations[language].featuredImpacts) {
-        for (const paragraph of impact.paragraphs)
+        for (const paragraph of impact.paragraphs) {
           assert.ok(
-            impactSection.includes(
+            portfolio.includes(
               renderToStaticMarkup(createElement('p', null, paragraph)),
             ),
+            impact.title,
           )
+        }
       }
       for (const experience of translations[language].experiences) {
         for (const study of experience.caseStudies) {
-          const section = portfolio
+          const moved = [
+            ...selected.matchAll(
+              /<article class="engineering-story[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g,
+            ),
+          ].find(([, , story]) =>
+            story.includes(
+              renderToStaticMarkup(createElement('p', null, study.title)),
+            ),
+          )
+          if (moved) {
+            const [, id, story] = moved
+            assert.ok(experienceSection.includes(`href="#${id}"`), study.title)
+            for (const field of ['problem', 'analysis', 'action', 'result']) {
+              if (!study[field]) continue
+              assert.ok(
+                story.includes(
+                  renderToStaticMarkup(createElement('dd', null, study[field])),
+                ),
+                study.title,
+              )
+            }
+            continue
+          }
+          const section = experienceSection
             .split(`<h4>${study.title}</h4>`)[1]
             ?.split('</article>')[0]
           assert.ok(section, study.title)
           assert.equal(
             section.includes('class="case-analysis"'),
             Boolean(study.analysis),
-            'Only cases with an actual rationale render a rationale paragraph',
           )
           for (const [field, className] of [
             ['problem', 'case-context'],
@@ -148,6 +171,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
                   createElement('p', { className }, study[field]),
                 ),
               ),
+              study.title,
             )
           }
         }
@@ -186,6 +210,11 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       )
       assert.match(header, language === 'en' ? />KR<\/a>/ : />EN<\/a>/)
       assert.ok(
+        header.includes(
+          `aria-label="Personal Space · ${translations[language].ui.home}"`,
+        ),
+      )
+      assert.ok(
         header.includes('aria-label="GitHub"'),
         'icon-only mobile link keeps an accessible name',
       )
@@ -211,7 +240,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       localStorage.getItem = () => null
       const routes = [
         ['/', translations[language].ui.homeHeading, 'home'],
-        ['/portfolio/', translations[language].profile.headline, 'portfolio'],
+        ['/portfolio/', 'Portfolio', 'portfolio'],
         ['/lab/', translations[language].ui.navLab, 'lab'],
         ['/writing/', translations[language].ui.navWriting, 'writing'],
         ['/notes/', translations[language].ui.notesHeading, 'lab'],
@@ -237,12 +266,18 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         assert.ok(rendered.includes('id="content" tabindex="-1"'), path)
         if (path === '/') {
           const hero = rendered.match(
-            /<section class="hero home-hero"[^>]*>([\s\S]*?)<\/section>/,
+            /<section class="home-track"[^>]*>([\s\S]*?)<\/section>/,
           )?.[1]
           assert.ok(hero, 'Home intro must be present')
+          assert.ok(hero.includes(translations[language].ui.homeIntro))
+          assert.match(
+            hero,
+            /<h1 id="home-title"[^>]*><span>Yoel<\/span> <span>Jang/,
+          )
+          assert.ok(hero.includes(translations[language].profile.role))
           assert.ok(
             hero.includes(
-              `<a href="/portfolio/${language === 'en' ? '?lang=en' : ''}">${translations[language].ui.viewPortfolio}</a>`,
+              `<a class="home-cta" href="/portfolio/${language === 'en' ? '?lang=en' : ''}">${translations[language].ui.viewPortfolio}`,
             ),
             'Home intro must link directly to the portfolio in the current language',
           )
@@ -297,7 +332,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         } else {
           assert.doesNotMatch(
             rendered,
-            /class="timeline"|class="impact-grid"|class="projects"/,
+            /class="timeline"|class="engineering-stories"|class="projects"/,
             path,
           )
         }

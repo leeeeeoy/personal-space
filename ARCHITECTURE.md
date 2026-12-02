@@ -33,7 +33,7 @@ leeeeeoy/
 ## 의존 관계
 
 - `apps/web`은 정적 경력/UI JSON과 빌드 시 검증한 Markdown으로 기본 페이지·글 상세·Notes 호환 화면을 제공한다. `content/lab`에는 첫 Go 실험 초안(draft:true)이 있고 공개 글은 0개라 목록은 비어 있다. Writing도 공개 글이 없다. Vite virtual module에는 공개 글만 포함하며 YAML 파서는 빌드 전용이다. 이는 초기 HTML 생성(SSG)을 뜻하지 않는다. **런타임 콘텐츠 API 추가 금지**.
-- `apps/web` → 기존 Cloudflare R2의 공개 이미지 URL 사용. 경력·글은 정적 콘텐츠다. Footer 방문 합계만 같은 출처의 `/api/visits`를 사용한다. 집계는 새 분석 동의가 있을 때만 등록하며 Preview는 격리 D1의 합계만 읽고 방문을 등록하지 않는다.
+- `apps/web` → 기존 Cloudflare R2의 공개 이미지 URL 사용. 경력·글은 정적 콘텐츠다. Footer 방문 합계만 같은 출처의 `/api/visits`를 사용한다. 집계는 새 분석 동의가 유효할 때만 등록한다.
 - `apps/api` → 기존 Worker/D1을 방문 집계에 재사용한다(2026-10-25 사용자 승인). 기존 경력 API·R2·표는 보존한다. [집계 계약 및 릴리스 경계](apps/api/README.md)를 따른다. 원격 스키마 적용과 Worker 배포는 별도 상태로 보고한다.
 - `labs/*` → 각 실험별 독립 실행. `apps/web`에서 Lab 코드를 import하지 않는다.
 - 실험 코드는 GitHub의 파일/커밋으로 참조한다. `labs/**/results/` 원본은 로컬에 보존하고 Git에서 제외하며, 공개 글의 표·그래프는 검토 후 별도로 선별한다. 웹 빌드에서 Go 실험을 실행하지 않는다.
@@ -56,6 +56,6 @@ slug는 소문자 영문·숫자·하이픈 파일명에서 결정한다. 같은
 
 ## 스택·배포
 
-기존 웹 스택(React 19/Vite 7/TypeScript, 웹 Node 26 / API CI Node 22), Cloudflare **Workers Static Assets** 및 R2, CI의 main Production / develop Preview를 우선 유지한다. Cloudflare Pages로 회귀하거나 새 DB·인증을 붙이지 않는다. 성능·SEO 요구가 확인되지 않은 상태에서 Next.js/SSG/SSR를 강제하지 않는다.
+기존 웹 스택(React 19/Vite 7/TypeScript, 웹 Node 26 / API CI Node 22), Cloudflare **Workers Static Assets** 및 R2, CI는 main push에서만 Production에 배포한다. Cloudflare Pages로 회귀하거나 새 DB·인증을 붙이지 않는다. 성능·SEO 요구가 확인되지 않은 상태에서 Next.js/SSG/SSR를 강제하지 않는다.
 
 자세한 경계·결정 게이트는 `docs/guides/02-target-architecture.md`와 `docs/guides/04-migration-plan.md`에 따른다.

@@ -14,7 +14,11 @@ declare global {
 }
 
 export function loadClarity() {
-  if (window.location.hostname !== PRODUCTION_HOST) return
+  if (
+    window.location.hostname !== PRODUCTION_HOST ||
+    getSavedConsent() !== 'granted'
+  )
+    return
   const existing = document.querySelector('script[data-clarity]')
 
   window.clarity ??= (...args: unknown[]) => {
@@ -37,12 +41,13 @@ export function loadClarity() {
 
 export function getSavedConsent(): Consent | null {
   try {
-    const consent = localStorage.getItem(CLARITY_CONSENT_KEY)
+    let consent = localStorage.getItem(CLARITY_CONSENT_KEY)
     // A stored grant must remain revocable before starting analytics.
     if (consent === 'granted') {
       const probeKey = `${CLARITY_CONSENT_KEY}-write-check`
       localStorage.setItem(probeKey, '1')
       localStorage.removeItem(probeKey)
+      consent = localStorage.getItem(CLARITY_CONSENT_KEY)
     }
     return consent === 'granted' || consent === 'denied' ? consent : null
   } catch {
@@ -74,10 +79,22 @@ export function stopClarity() {
 
 export function subscribeConsent(onChange: (consent: Consent | null) => void) {
   const sync = (event: StorageEvent) => {
-    if (event.storageArea !== localStorage) return
     if (event.key !== null && event.key !== CLARITY_CONSENT_KEY) return
+    try {
+      if (event.storageArea !== window.localStorage) return
+    } catch {
+      onChange(null)
+      return
+    }
     onChange(getSavedConsent())
   }
+  const restore = (event: PageTransitionEvent) => {
+    if (event.persisted) onChange(getSavedConsent())
+  }
   window.addEventListener('storage', sync)
-  return () => window.removeEventListener('storage', sync)
+  window.addEventListener('pageshow', restore)
+  return () => {
+    window.removeEventListener('storage', sync)
+    window.removeEventListener('pageshow', restore)
+  }
 }

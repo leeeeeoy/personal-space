@@ -13,31 +13,6 @@ assert.ok(
   'Usage: node scripts/check-deployment.mjs https://leeeeeoy.xyz',
 )
 const base = deploymentTarget(baseInput)
-if (process.argv.includes('--protected')) {
-  const response = await fetch(base, { redirect: 'manual', headers })
-  if (response.status === 302) {
-    const location = new URL(response.headers.get('location'))
-    assert.equal(location.protocol, 'https:')
-    assert.ok(location.hostname.endsWith('.cloudflareaccess.com'))
-  } else {
-    assert.equal(response.status, 403, 'Unauthenticated preview must be denied')
-    const body = await response.text()
-    const diagnostic = {
-      status: response.status,
-      server: response.headers.get('server'),
-      mitigated: response.headers.get('cf-mitigated'),
-      title: body.match(/<title>([^<]*)<\/title>/i)?.[1],
-      errorCode: body.match(/error code[: ]+([0-9]+)/i)?.[1],
-    }
-    assert.match(
-      response.headers.get('www-authenticate') ?? '',
-      /Cloudflare-Access/,
-      JSON.stringify(diagnostic),
-    )
-  }
-  console.log('PASS: unauthenticated preview is protected by Access')
-  process.exit(0)
-}
 const redirectTarget = process.argv
   .find((arg) => arg.startsWith('--redirect-to='))
   ?.split('=')[1]

@@ -1,7 +1,7 @@
-import { useRef, type MouseEvent } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import VisitCounter from './VisitCounter'
 import { content, language, ui, localizedHref } from '../content'
-import { getPage, type Page } from '../routes'
+import { type Page } from '../routes'
 
 export const SCROLL_TARGET_KEY = 'portfolio-scroll-target'
 
@@ -31,22 +31,19 @@ function ThemeIcon({ theme }: { theme: 'light' | 'dark' }) {
   )
 }
 
-function navigateToSection(
-  event: MouseEvent<HTMLAnchorElement>,
-  section: string,
-) {
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-  if (getPage(window.location.pathname) === 'portfolio') {
-    event.preventDefault()
-    document.getElementById(section)?.scrollIntoView()
-    return
+function subscribeLocation(listener: () => void) {
+  window.addEventListener('hashchange', listener)
+  window.addEventListener('popstate', listener)
+  return () => {
+    window.removeEventListener('hashchange', listener)
+    window.removeEventListener('popstate', listener)
   }
+}
 
-  try {
-    sessionStorage.setItem(SCROLL_TARGET_KEY, section)
-  } catch {
-    // The portfolio still loads when browser storage is unavailable.
-  }
+function currentLocation() {
+  return (
+    window.location.pathname + window.location.search + window.location.hash
+  )
 }
 
 export function SiteHeader({
@@ -58,6 +55,11 @@ export function SiteHeader({
   theme: 'light' | 'dark'
   onToggleTheme: () => void
 }) {
+  const address = useSyncExternalStore(
+    subscribeLocation,
+    currentLocation,
+    currentLocation,
+  )
   const links = [
     { page: 'home', href: '/', label: ui.navHome },
     { page: 'portfolio', href: '/portfolio/', label: ui.navPortfolio },
@@ -66,8 +68,15 @@ export function SiteHeader({
   ]
   return (
     <header className="site-header">
-      <a className="brand" href={localizedHref('/')} aria-label={ui.home}>
-        Y<span>.</span>
+      <a
+        className="brand"
+        href={localizedHref('/')}
+        aria-label={`Personal Space · ${ui.home}`}
+      >
+        <svg className="brand-mark" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M18 1 35 18 18 35 1 18ZM18 8 28 18 18 28 8 18ZM18 14 22 18 18 22 14 18Z" />
+        </svg>
+        <span>Personal Space</span>
       </a>
       <nav className="primary-nav" aria-label={ui.navigation}>
         {links.map((link) => (
@@ -87,12 +96,7 @@ export function SiteHeader({
       <div className="header-actions">
         <a
           className="header-link language-switch"
-          href={localizedHref(
-            window.location.pathname +
-              window.location.search +
-              window.location.hash,
-            language === 'ko' ? 'en' : 'ko',
-          )}
+          href={localizedHref(address, language === 'ko' ? 'en' : 'ko')}
           hrefLang={language === 'ko' ? 'en' : 'ko'}
           lang={language === 'ko' ? 'en' : 'ko'}
           aria-label={language === 'ko' ? 'Read in English' : '한국어로 보기'}
@@ -124,29 +128,17 @@ export function SiteHeader({
           <Arrow />
         </a>
       </div>
-      {page === 'portfolio' && (
-        <nav className="portfolio-nav" aria-label={ui.portfolioNavigation}>
-          <a
-            href={localizedHref('/portfolio/')}
-            onClick={(event) => navigateToSection(event, 'experience')}
-          >
-            {ui.experienceNav}
-          </a>
-          <a
-            href={localizedHref('/portfolio/')}
-            onClick={(event) => navigateToSection(event, 'projects')}
-          >
-            {ui.projectsNav}
-          </a>
-          <a
-            href={localizedHref('/portfolio/')}
-            onClick={(event) => navigateToSection(event, 'skills')}
-          >
-            {ui.skillsNav}
-          </a>
-        </nav>
-      )}
     </header>
+  )
+}
+
+export function PortfolioNav() {
+  return (
+    <nav className="portfolio-nav" aria-label={ui.portfolioNavigation}>
+      <a href="#experience">{ui.experienceNav}</a>
+      <a href="#projects">{ui.projectsNav}</a>
+      <a href="#skills">{ui.skillsNav}</a>
+    </nav>
   )
 }
 
@@ -157,9 +149,10 @@ export function SiteFooter({
 }: {
   page: Page
   consent?: 'granted' | 'denied' | null
-  onOpenConsent: () => void
+  onOpenConsent: (opener: HTMLButtonElement) => void
 }) {
   const architectureDialog = useRef<HTMLDialogElement>(null)
+  const architectureTrigger = useRef<HTMLButtonElement>(null)
 
   return (
     <footer>
@@ -173,6 +166,7 @@ export function SiteFooter({
           {page === 'portfolio' ? ui.footerHeading : ui.siteFooterHeading}
         </h2>
         <button
+          ref={architectureTrigger}
           className="cloudflare-badge"
           type="button"
           aria-haspopup="dialog"
@@ -206,7 +200,10 @@ export function SiteFooter({
         <div className="footer-privacy">
           <p>{ui.privacyNote}</p>
           <div className="footer-privacy-actions">
-            <button type="button" onClick={onOpenConsent}>
+            <button
+              type="button"
+              onClick={(event) => onOpenConsent(event.currentTarget)}
+            >
               {ui.analyticsSettings}
             </button>
             <a
@@ -225,6 +222,7 @@ export function SiteFooter({
         id="architecture-dialog"
         className="architecture-dialog"
         ref={architectureDialog}
+        onClose={() => architectureTrigger.current?.focus()}
         aria-labelledby="architecture-title"
       >
         <form method="dialog">

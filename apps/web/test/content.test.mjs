@@ -255,7 +255,10 @@ test('public portfolio content includes approved contact and excludes private da
   )
   assert.doesNotMatch(dozn.summary, /모바일·웹 전반.*주도/)
   assert.match(portfolioSource, /className="company-link"/)
-  assert.match(portfolioSource, /content\.featuredImpacts\.map/)
+  assert.match(portfolioSource, /\]\s*=\s*content\.featuredImpacts/)
+  assert.match(portfolioSource, /dogImpact\.paragraphs\.map/)
+  assert.match(portfolioSource, /story\.impact\.paragraphs\.map/)
+  assert.match(portfolioSource, /centerImpact\.paragraphs\.map/)
   assert.match(portfolioSource, /caseStudy\.flow\.map/)
   assert.match(siteChromeSource, /<dialog/)
   assert.match(siteChromeSource, /Built with/)
@@ -327,7 +330,7 @@ test('theme follows the system preference and remembers an explicit choice', asy
     })
     assert.equal(documentElement.dataset.theme, expected)
     assert.equal(documentElement.style.colorScheme, expected)
-    assert.equal(themeColor, expected === 'dark' ? '#000000' : '#ffffff')
+    assert.equal(themeColor, expected === 'dark' ? '#090b0d' : '#eaebe7')
   }
   assert.match(appSource, /localStorage\.setItem\(THEME_KEY, nextTheme\)/)
   assert.match(stylesSource, /:root\[data-theme=['"]dark['"]\]/)
@@ -366,15 +369,12 @@ test('engineering notes have list and detail routes without a router dependency'
     workerConfig.assets.not_found_handling,
     'single-page-application',
   )
-  assert.equal(
-    workerConfig.env.preview.assets.not_found_handling,
-    'single-page-application',
-  )
+  assert.equal(workerConfig.env, undefined)
 })
 
-test('section navigation keeps the URL free of hash fragments', () => {
-  assert.doesNotMatch(appSource + siteChromeSource, /href=["'][^"']*#/)
-  assert.match(siteChromeSource, /sessionStorage\.setItem\(SCROLL_TARGET_KEY/)
+test('section navigation shares native fragments and keeps legacy fragment routing', () => {
+  for (const section of ['experience', 'projects', 'skills'])
+    assert.ok(siteChromeSource.includes(`href="#${section}"`))
   assert.match(appSource, /sessionStorage\.removeItem\(SCROLL_TARGET_KEY\)/)
   assert.match(appSource, /document\.getElementById\('content'\)\?\.focus\(\)/)
   assert.match(mainSource, /window\.addEventListener\('hashchange'/)
