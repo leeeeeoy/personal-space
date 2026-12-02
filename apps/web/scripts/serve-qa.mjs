@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
-import { readFile, stat } from 'node:fs/promises'
-import { extname, join, resolve, sep } from 'node:path'
+import { readdir, readFile } from 'node:fs/promises'
+import { extname, join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
@@ -9,7 +9,6 @@ const { values } = parseArgs({
   options: {
     host: { type: 'string', default: '127.0.0.1' },
     port: { type: 'string', default: '4197' },
-    root: { type: 'string' },
   },
 })
 const { host } = values
@@ -32,11 +31,7 @@ if (
   throw new Error(
     'Use 127.0.0.1 or a private IPv4 address and an unprivileged port.',
   )
-const root = resolve(
-  values.root ?? fileURLToPath(new URL('../dist/', import.meta.url)),
-)
-const entry = join(root, 'index.html')
-await stat(entry)
+const root = fileURLToPath(new URL('../dist/', import.meta.url))
 
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -53,17 +48,34 @@ const types = {
   '.txt': 'text/plain; charset=utf-8',
 }
 
+const files = new Map()
+for (const file of await readdir(root, {
+  recursive: true,
+  withFileTypes: true,
+})) {
+  if (!file.isFile() || !Object.hasOwn(types, extname(file.name))) continue
+  const absolute = join(file.parentPath, file.name)
+  const segments = relative(root, absolute).split(sep)
+  if (segments.some((segment) => segment.startsWith('.'))) continue
+  files.set(`/${segments.join('/')}`, absolute)
+}
+const entry = files.get('/index.html')
+if (!entry) throw new Error('Build the Web application before running QA.')
+
 const headerFile = await readFile(join(root, '_headers'), 'utf8')
-const sharedHeaders = Object.fromEntries(
-  (headerFile.match(/^\/\*\r?\n((?: +[^\r\n]+\r?\n)+)/)?.[1] ?? '')
-    .trim()
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => {
-      const colon = line.indexOf(':')
-      return [line.slice(0, colon).trim(), line.slice(colon + 1).trim()]
-    }),
-)
+const [globalPattern, ...headerLines] = headerFile.split('\n')
+const sharedHeaders = new Map()
+if (globalPattern.trimEnd() === '/*') {
+  for (const line of headerLines) {
+    if (!line.startsWith(' ')) break
+    const colon = line.indexOf(':')
+    if (colon > 0)
+      sharedHeaders.set(
+        line.slice(0, colon).trim(),
+        line.slice(colon + 1).trim(),
+      )
+  }
+}
 
 const origin = `http://${host}:${port}`
 const sample = JSON.stringify({
@@ -84,8 +96,7 @@ createServer(async (request, response) => {
       'Cache-Control',
       path === '/api/visits' ? 'no-store' : 'no-cache',
     )
-    for (const [name, value] of Object.entries(sharedHeaders))
-      response.setHeader(name, value)
+    for (const [name, value] of sharedHeaders) response.setHeader(name, value)
     if (path === '/api/visits') {
       if (request.method === 'POST' || request.method === 'DELETE') {
         if (
@@ -113,29 +124,20 @@ createServer(async (request, response) => {
       response.writeHead(405).end()
       return
     }
-    let file = resolve(root, `.${path}`)
-    if (
-      (file !== root && !file.startsWith(root + sep)) ||
-      path.split('/').some((segment) => segment.startsWith('.'))
-    ) {
+    if (path.split('/').some((segment) => segment.startsWith('.'))) {
       response.writeHead(404).end()
       return
     }
-    const info = await stat(file).catch(() => null)
-    if (!info?.isFile()) {
-      if (extname(path) || path.startsWith('/api/')) {
-        response.writeHead(404).end()
-        return
-      }
-      file = entry
+    const file = files.get(path)
+    if (!file && (extname(path) || path.startsWith('/api/'))) {
+      response.writeHead(404).end()
+      return
     }
-    response.setHeader(
-      'Content-Type',
-      types[extname(file)] ?? 'application/octet-stream',
-    )
+    const asset = file ?? entry
+    response.setHeader('Content-Type', types[extname(asset)])
     if (request.method === 'HEAD') response.end()
     else
-      createReadStream(file)
+      createReadStream(asset)
         .on('error', () => response.destroy())
         .pipe(response)
   } catch {
