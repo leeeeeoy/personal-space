@@ -36,6 +36,12 @@ async function stats() {
     since: string | null;
   }>;
 }
+function head(options = bindings) {
+  return app.fetch(
+    new Request(`${origin}/api/visits`, { method: "HEAD" }),
+    options,
+  );
+}
 function cookie(response: Response) {
   return response.headers.get("Set-Cookie")!.split(";")[0];
 }
@@ -140,10 +146,9 @@ describe("visit counter on real local D1", () => {
     expect(JSON.stringify(rows)).not.toContain("192.0.2.123");
     expect(JSON.stringify(rows)).not.toContain(cookie(response).split("=")[1]);
   });
-  it("requires consent and a canonical Origin; excludes Preview and obvious bots", async () => {
+  it("requires consent, a canonical Origin and an enabled environment; excludes obvious bots", async () => {
     const rejected: Record<string, string>[] = [
       { Origin: "https://evil.invalid" },
-      { Origin: "https://preview-portfolio.leeeeeoy.xyz" },
       { "X-Visit-Consent": "denied" },
       { "User-Agent": "ExampleBot" },
     ];
@@ -155,7 +160,7 @@ describe("visit counter on real local D1", () => {
           "192.0.2.1",
           "",
           {},
-          { ...bindings, ENVIRONMENT: "preview" },
+          { ...bindings, ENVIRONMENT: "disabled" },
         )
       ).status,
     ).toBe(403);
@@ -203,20 +208,43 @@ describe("visit counter on real local D1", () => {
     expect(response.headers.get("Set-Cookie")).toMatch(/Max-Age=0/);
     expect(await stats()).toMatchObject({ total: 1 });
   });
+  it("admits GET, HEAD and POST with their original response semantics", async () => {
+    const limiter = { limit: vi.fn(async () => ({ success: true })) };
+    const allowed = { ...bindings, VISIT_REQUEST_LIMITER: limiter };
+    const [read, metadata, write] = await Promise.all([
+      app.fetch(new Request(`${origin}/api/visits`), allowed),
+      head(allowed),
+      visit("192.0.2.1", "", {}, allowed),
+    ]);
+    expect(read.status).toBe(200);
+    expect(await read.json()).toHaveProperty("total");
+    expect(metadata.status).toBe(200);
+    expect(metadata.headers.get("Set-Cookie")).toBeNull();
+    expect(metadata.headers.get("Cache-Control")).toBe("no-store");
+    expect(await metadata.text()).toBe("");
+    expect(write.status).toBe(200);
+    expect(write.headers.get("Set-Cookie")).toBeTruthy();
+    expect(limiter.limit).toHaveBeenCalledTimes(3);
+  });
   it("rejects excess reads and writes before D1 work or cookie creation", async () => {
     const prepare = vi.spyOn(bindings.DB, "prepare");
     const limiter = { limit: vi.fn(async () => ({ success: false })) };
     const limited = { ...bindings, VISIT_REQUEST_LIMITER: limiter };
     const read = await app.fetch(new Request(`${origin}/api/visits`), limited);
     const write = await visit("192.0.2.1", "", {}, limited);
-    for (const response of [read, write]) {
+    const metadata = await head(limited);
+    for (const response of [read, write, metadata]) {
       expect(response.status).toBe(429);
       expect(response.headers.get("Retry-After")).toBe("60");
       expect(response.headers.get("Set-Cookie")).toBeNull();
     }
     expect(prepare).not.toHaveBeenCalled();
-    expect(limiter.limit).toHaveBeenNthCalledWith(1, { key: "visits" });
-    expect(limiter.limit).toHaveBeenNthCalledWith(2, { key: "visits" });
+    expect(limiter.limit.mock.calls).toEqual([
+      [{ key: "visits" }],
+      [{ key: "visits" }],
+      [{ key: "visits" }],
+    ]);
+    expect(await metadata.text()).toBe("");
     expect(await stats()).toMatchObject({ total: 0 });
   });
   it("fails closed on admission errors but still permits consent withdrawal", async () => {
@@ -227,9 +255,25 @@ describe("visit counter on real local D1", () => {
       }),
     };
     const unavailable = { ...bindings, VISIT_REQUEST_LIMITER: limiter };
-    expect((await visit("192.0.2.1", "", {}, unavailable)).status).toBe(503);
+    const read = await app.fetch(new Request(`${origin}/api/visits`), unavailable);
+    const metadata = await head(unavailable);
+    const write = await visit("192.0.2.1", "", {}, unavailable);
+    for (const response of [read, metadata, write]) {
+      expect(response.status).toBe(503);
+      expect(response.headers.get("Set-Cookie")).toBeNull();
+    }
+    expect(await metadata.text()).toBe("");
     expect(prepare).not.toHaveBeenCalled();
     limiter.limit.mockClear();
+    const preflight = await app.fetch(
+      new Request(`${origin}/api/visits`, {
+        method: "OPTIONS",
+        headers: { Origin: origin, "Access-Control-Request-Method": "POST" },
+      }),
+      unavailable,
+    );
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe(origin);
     const withdrawal = await app.fetch(
       new Request(`${origin}/api/visits`, {
         method: "DELETE",
