@@ -50,7 +50,8 @@ async function fingerprint(
 router.use("*", async (c, next) => {
   c.header("Cache-Control", "no-store");
   c.header("X-Content-Type-Options", "nosniff");
-  if (["GET", "POST"].includes(c.req.method)) {
+  // Hono routes HEAD through GET while preserving the original request method.
+  if (["GET", "HEAD", "POST"].includes(c.req.method)) {
     try {
       // shortcut: per-location admission is approximate; add edge/global controls if needed.
       const { success } = await c.env.VISIT_REQUEST_LIMITER.limit({ key: "visits" });

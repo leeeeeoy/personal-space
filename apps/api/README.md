@@ -31,23 +31,23 @@ is limited to `leeeeeoy.xyz/api/visits`; Workers.dev and version URLs are disabl
 - D1 `batch()` makes cleanup, eligibility, increment, key refresh and totals one
   transaction. No application-side read-then-increment race is used.
 - Frontend totals are snapshots on load/consent changes, not a real-time dashboard.
-  It does not record on Preview. Failed/malformed API responses hide the counter,
+  Failed/malformed API responses hide the counter,
   never replace statistics with invented zeros. The first genuine empty DB is 0.
 
 ## Resource admission
 
-GET and POST share a native Worker rate-limit binding: an initial **600 requests
+GET, HEAD and POST share a native Worker rate-limit binding: an initial **600 requests
 per 60 seconds per Cloudflare location**, using a single `visits` key without IPs
 or other identifiers. Denied requests return 429 with `Retry-After: 60` before
 D1/crypto/cookie work; a missing or failed binding returns 503. DELETE remains
-available for consent withdrawal. This shared budget can also reject legitimate
+available for consent withdrawal. HEAD returns no response body. This shared budget can also reject legitimate
 visitors during abuse; the frontend hides unavailable statistics.
 
 This is approximate, eventually consistent admission, **not a global billing cap**.
 GET still aggregates daily rows, and accepted writes can create two daily keys.
 The threshold is a conservative initial setting, not a measured traffic limit.
-Before release, verify both namespace IDs are unused by other Workers in the
-account; production and Preview must use separate namespaces. Review D1
+Before release, verify the production namespace ID is unused by other Workers
+in the account. Review D1
 `rows_read`/`rows_written`, storage and rejection rate after an approved release.
 If traffic or abuse exceeds this boundary, first add a scoped edge rule and
 reassess the budget/aggregate strategy. No hard quota or scheduled deletion is
@@ -72,7 +72,7 @@ Use this app's lockfile and installed Wrangler; do not use `--remote` for tests.
 `npm test` runs the existing root test plus real local-D1 checks for concurrency,
 rollback, clock boundaries, consent, origin, cookie and hash handling.
 `npm run typecheck` checks Worker and tests. Web tests also check consent request
-serialization, duplicate mounts, Preview read-only behavior and unavailable responses.
+serialization, duplicate mounts, host restrictions and unavailable responses.
 
 ## Remote schema and release
 
@@ -95,21 +95,14 @@ References: [D1 batch transactions](https://developers.cloudflare.com/d1/worker-
 [Web Crypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/),
 [CF-Connecting-IP](https://developers.cloudflare.com/fundamentals/reference/http-request-headers/#cf-connecting-ip).
 
-## Environments and release (2026-10-25)
+## Production release
 
 The app moved from `apps/legacy-api` to `apps/api`; the production Worker and D1
-resource names are unchanged. `develop` deploys web and API with `--env preview`;
-`main` deploys production. PRs only run checks. API tests use a synthetic schema
+resource names are unchanged. Only main pushes may deploy production. Develop
+pushes and PRs run quality checks. API tests use a synthetic schema
 inside `src/__tests__/setup.ts` and do not require ignored deployment migrations,
 local `.dev.vars` or existing local D1 state. Ignoring SQL does not hide the schema
 from application queries or test fixtures, and does not remove historical files.
-
-Preview uses `leeeeeoy-portfolio-backend-preview` and the separate
-`leeeeeoy-portfolio-preview` D1. Its frontend only sends GET to `/api/visits`;
-registration is disabled server-side. Empty Preview counts are real zeros, not
-production statistics. R2 is deliberately not bound: existing content APIs are
-not exposed by the Preview route. Cloudflare Access must continue protecting both
-the website and `/api/visits`. No Preview HMAC secret is required while read-only.
 
 The user-provided `VISIT_HASH_SECRET` is stored as an encrypted Worker Secret
 (`secret_text`), with the same value preserved from the initial dashboard setting.
@@ -122,8 +115,8 @@ bucket configuration (`Workers R2 Storage Read`). Its existing Secret name
 and `CLOUDFLARE_ACCOUNT_ID` are retained; `CLOUDFLARE_API_TOKEN` is no longer
 referenced by these workflows and has been removed from GitHub Secrets.
 The unused `SONAR_TOKEN` has also been removed; no active workflow references it.
-The production D1 counter schema is already applied; do not reset it or re-import
-Preview data. Deployment SQL is applied manually after backup, never implicitly
+The production D1 counter schema is already applied. Deployment SQL is applied
+manually after backup, never implicitly
 by CI. A main merge triggers both workflows, so obtain release approval first.
 
 Rollback: redeploy the prior web version and prior API version if one exists. For

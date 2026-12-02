@@ -29,28 +29,3 @@ ASSETS_BASE_URL = "https://assets.leeeeeoy.xyz"
 [[routes]]
 pattern = "leeeeeoy.xyz/api/visits"
 zone_name = "leeeeeoy.xyz"
-
-# Persistent Preview: isolated database, read-only visitor statistics.
-[env.preview]
-name = "leeeeeoy-portfolio-backend-preview"
-workers_dev = false
-preview_urls = false
-r2_buckets = []
-
-[env.preview.vars]
-ENVIRONMENT = "preview"
-ASSETS_BASE_URL = "https://assets.leeeeeoy.xyz"
-
-[[env.preview.d1_databases]]
-binding = "DB"
-database_name = "leeeeeoy-portfolio-preview"
-database_id = "a28888a2-9bcc-4d90-9bae-498576ddf772"
-
-[[env.preview.routes]]
-pattern = "preview-portfolio.leeeeeoy.xyz/api/visits"
-zone_name = "leeeeeoy.xyz"
-
-[[env.preview.ratelimits]]
-name = "VISIT_REQUEST_LIMITER"
-namespace_id = "2026103102"
-simple = { limit = 600, period = 60 }
