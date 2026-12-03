@@ -497,3 +497,10 @@
     font-size: clamp(3.5rem, 12vw, 7.75rem);
   }
 }
+
+.home-space-status {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}

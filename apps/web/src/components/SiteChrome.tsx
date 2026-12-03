@@ -136,6 +136,7 @@ export function PortfolioNav() {
   return (
     <nav className="portfolio-nav" aria-label={ui.portfolioNavigation}>
       <a href="#experience">{ui.experienceNav}</a>
+      <a href="#stories">{content.editorial.labels.stories}</a>
       <a href="#projects">{ui.projectsNav}</a>
       <a href="#skills">{ui.skillsNav}</a>
     </nav>

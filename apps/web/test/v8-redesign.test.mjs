@@ -17,29 +17,71 @@ const translations = JSON.parse(
 
 for (const [language, content] of Object.entries(translations)) {
   test(`casebook evidence matches its ${language} source and validation scope`, () => {
-    const memory = content.experiences[1].caseStudies[0].result
-    assert.equal(content.projects[0].title, 'Celebridog')
-    assert.equal(content.featuredImpacts[3].organization, 'Celebridog')
-    for (const state of [evidence.memory.before, evidence.memory.after])
+    const details = content.experiences.flatMap(
+      ({ caseStudies }) => caseStudies,
+    )
+    const study = (id) => details.find((detail) => detail.id === id)
+    const summary = (id) =>
+      content.editorial.cases.find((item) => item.id === id).summary
+    const impact = (id) =>
+      content.editorial.impacts.find((item) => item.id === id)
+    const memory = study('seoul-exchange').result
+    const memoryScan = [
+      content.editorial.experience['seoul-exchange'].points.join(' '),
+      summary('seoul-exchange'),
+    ]
+    for (const state of [evidence.memory.before, evidence.memory.after]) {
       assert.ok(memory.includes(state.join('–')))
+      for (const scan of memoryScan) assert.ok(scan.includes(state.join('–')))
+    }
     assert.match(memory, /Android/)
     assert.match(memory, /로그인 후 홈|home-screen memory use after login/)
     assert.match(
       memory,
       /재직 중 운영 출시는 진행하지 못|did not reach production during my tenure/,
     )
-    const booking = content.experiences[0].caseStudies[3].result
-    assert.match(booking, /랩에서 재현|in the lab/i)
-    assert.match(content.experiences[0].caseStudies[4].title, /FAV/)
-    const quality = content.experiences[0].caseStudies[5].result
-    const { coverage, before, after, total } = evidence.quality
-    assert.match(
-      quality,
-      new RegExp(`LCOV[^.]*${String(coverage).replace('.', '\\.')}%`),
+    assert.match(study('booking').result, /랩에서 재현|in the lab/i)
+    assert.match(study('fav').title, /FAV/)
+    const dog = content.projects.find(({ id }) => id === 'celebridog')
+    assert.equal(dog.title, 'Celebridog')
+    for (const metric of dog.metrics.filter(
+      ({ scope }) => scope === 'contribution',
+    ))
+      assert.ok(summary('celebridog').includes(metric.value.slice(1)))
+    assert.match(impact('celebridog').context, /실기기|device/)
+    const oom = dog.metrics.find(({ label }) => label.includes('OOM'))
+    assert.ok(impact('celebridog').value.includes(oom.value.slice(1)))
+    const releaseMinutes = study('delivery').result.match(/\b20\b|20분/)[0]
+    const currentWork = content.editorial.experience.simpatico.points.join(' ')
+    assert.ok(currentWork.includes(releaseMinutes.slice(0, 2)))
+    assert.deepEqual(
+      content.editorial.impacts.map(({ id }) => id),
+      ['booking', 'celebridog', 'quality'],
     )
+    assert.match(impact('booking').context, /랩 검증|lab checks/i)
+    assert.match(
+      summary('booking'),
+      /운영 효과는 측정하지 않았|Production impact was not measured/,
+    )
+    assert.match(
+      summary('booking'),
+      /선택한 포인트 결제·취소|selected points payment and cancellation/,
+    )
+    for (const item of content.editorial.cases)
+      assert.ok(item.detailLabel.trim())
+    const quality = study('quality').result
+    const { coverage, before, after, total } = evidence.quality
+    assert.equal(
+      impact('quality').value,
+      `${before}/${total} → ${after}/${total}`,
+    )
+    assert.match(quality, /LCOV[^.]*76\.5%/)
+    assert.equal(coverage, 76.5)
     const detection = quality.split(/%(?:였|\.)/).at(-1)
-    for (const value of [before, after, total])
+    for (const value of [before, after, total]) {
       assert.match(detection, new RegExp(`\\b${value}\\b`))
+      assert.ok(summary('quality').match(/\d+/g).includes(String(value)))
+    }
   })
 }
 
