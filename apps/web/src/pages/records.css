@@ -43,11 +43,21 @@
 }
 
 .record-hero--writing h1 {
-  font-weight: 580;
+  font-size: clamp(2.5rem, 6.2vw, 5rem);
+  font-weight: 590;
+  line-height: 1.03;
 }
 [data-theme='light'] .record-hero--writing h1 {
   font-family: var(--editorial);
   font-weight: 400;
+}
+
+.notes-hero.record-hero--writing {
+  padding-block: clamp(var(--space-8), 6vw, 80px) var(--space-8);
+}
+
+.record-hero--writing .hero-intro {
+  margin-top: var(--space-3);
 }
 
 .record-hero--writing .hero-copy {
@@ -81,6 +91,13 @@
 .collection-empty > h2 {
   margin: 0;
 }
+.collection-section--writing .collection-empty > h2 {
+  font-size: clamp(1.2rem, 2vw, 1.5rem);
+  font-weight: 600;
+}
+.collection-section--writing .collection-empty nav {
+  grid-row: auto;
+}
 .collection-empty > p {
   grid-column: 1;
 }
@@ -112,6 +129,10 @@
   padding-block: clamp(var(--space-8), 6vw, 88px);
 }
 
+.note-article.record-article--writing {
+  padding-block-start: clamp(var(--space-6), 5vw, var(--space-16));
+}
+
 .record-article > .notes-back {
   display: flex;
   width: min(100%, var(--reading));
@@ -132,6 +153,15 @@
   font-weight: 700;
   line-height: 1.17;
   word-break: keep-all;
+}
+.record-article--writing .record-heading {
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+.record-article--writing .record-heading h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .record-heading .record-dates {
   color: var(--muted);

@@ -1,9 +1,12 @@
-import { localizedHref, ui } from '../content'
+import { content, localizedHref, ui } from '../content'
+import { posts } from '../posts'
+
+const { labels } = content.editorial
 
 const spaces = [
   { name: 'portfolio', title: 'Portfolio', description: ui.portfolioIntro },
-  { name: 'lab', title: 'Lab', description: ui.labIntro },
-  { name: 'writing', title: 'Writing', description: ui.writingIntro },
+  { name: 'lab', title: 'Lab', description: labels.lab },
+  { name: 'writing', title: 'Writing', description: labels.writing },
 ]
 
 export default function HomeIndex() {
@@ -28,7 +31,15 @@ export default function HomeIndex() {
                 href={localizedHref(`/${space.name}/`)}
               >
                 <h3 lang="en">{space.title}</h3>
-                <p>{space.description}</p>
+                <p>
+                  {space.description}
+                  {space.name !== 'portfolio' &&
+                    !posts.some(({ section }) => section === space.name) && (
+                      <small className="home-space-status">
+                        {labels.empty}
+                      </small>
+                    )}
+                </p>
                 <span className="home-space-arrow" aria-hidden="true">
                   →
                 </span>

@@ -255,11 +255,32 @@ test('public portfolio content includes approved contact and excludes private da
   )
   assert.doesNotMatch(dozn.summary, /모바일·웹 전반.*주도/)
   assert.match(portfolioSource, /className="company-link"/)
-  assert.match(portfolioSource, /\]\s*=\s*content\.featuredImpacts/)
-  assert.match(portfolioSource, /dogImpact\.paragraphs\.map/)
-  assert.match(portfolioSource, /story\.impact\.paragraphs\.map/)
-  assert.match(portfolioSource, /centerImpact\.paragraphs\.map/)
-  assert.match(portfolioSource, /caseStudy\.flow\.map/)
+  for (const locale of Object.values(translations)) {
+    assert.deepEqual(
+      locale.experiences.map(({ id }) => id),
+      ['simpatico', 'seoul-exchange', 'dozn'],
+    )
+    const anchors = [
+      ...locale.projects,
+      ...locale.experiences.flatMap(({ caseStudies }) => caseStudies),
+    ].map(({ id }) => id)
+    for (const collection of [
+      locale.editorial.impacts,
+      locale.editorial.cases,
+    ]) {
+      for (const { id } of collection) assert.ok(anchors.includes(id), id)
+    }
+    assert.ok(locale.editorial.experience.simpatico.points.length >= 3)
+  }
+  assert.match(
+    JSON.stringify(content.editorial.cases),
+    /운영 효과는 측정하지 않았습니다/,
+  )
+  assert.match(JSON.stringify(content.editorial.cases), /재직 중 미출시/)
+  assert.match(
+    JSON.stringify(content.editorial.cases),
+    /앱 전체의 결함 검출률은 측정하지 않았습니다/,
+  )
   assert.match(siteChromeSource, /<dialog/)
   assert.match(siteChromeSource, /Built with/)
   assert.match(siteChromeSource, /built-with-cloudflare\.svg/)

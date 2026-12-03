@@ -6,7 +6,7 @@
       "role": "Software Engineer",
       "email": "hoheho18@gmail.com",
       "headline": "서비스를 만들고,\n운영 중 생긴 문제를 해결해 왔습니다.",
-      "intro": "Flutter로 Android·iOS 서비스를 개발하고 운영해 왔습니다. 최근에는 React 예약·검사 웹과 Spring Boot API도 맡아 앱과 상담센터 사이의 예약 데이터를 연결하고 권한·환불 처리와 테스트·배포 과정을 보완했습니다.",
+      "intro": "Flutter로 Android·iOS 앱을 개발하고 운영합니다. 최근에는 React 웹과 Spring Boot API까지 맡아 예약 연동, 테스트 개선, 배포 자동화를 다루고 있습니다.",
       "links": [
         {
           "label": "GitHub",
@@ -30,7 +30,8 @@
           "앱과 상담센터는 서로 다른 DB에서 예약을 관리했습니다. 두 시스템을 연결하는 초기 연동 API와 식별자 매핑을 구현했습니다.",
           "이후 동시 취소가 중복 처리되지 않도록 수정하고 일정 변경과 취소가 경합하는 구간의 행 잠금 순서를 통일했습니다. 알림은 취소가 커밋된 뒤에 보내도록 바꿨습니다.",
           "선택한 포인트 결제·취소 시나리오를 별도 테스트 환경에서 재현해 예약·포인트·환불 상태를 함께 확인했습니다."
-        ]
+        ],
+        "id": "booking"
       },
       {
         "organization": "유쾌한프로젝트",
@@ -38,7 +39,8 @@
         "paragraphs": [
           "CMS 초기 구축에 참여해 Java·Spring Boot로 상담센터의 예약·상담일지·스케줄·결제 API를 구현했습니다. 이후 기존 권한 체계 안에서 계정 상태에 따른 접근 범위와 수납·환불 처리를 보완했습니다.",
           "React·TypeScript로 상품 탐색부터 예약·변경·취소까지 지원하는 웹을 개발하고 AWS Amplify에 배포했습니다. 센터별 정보와 예약 인증을 연결했으며 최근에는 센터별 제공을 위한 설정과 화면을 보완했습니다."
-        ]
+        ],
+        "id": "center-api"
       },
       {
         "organization": "유쾌한프로젝트",
@@ -46,7 +48,8 @@
         "paragraphs": [
           "커버리지만으로는 테스트가 실제 오류를 잡는지 알기 어려웠습니다. AI 코딩 도구로 선택한 로직에 오류를 주입하고 놓친 경계값과 실패 시나리오를 테스트에 추가했습니다.",
           "선택한 19개 오류 변형 중 테스트가 검출한 수는 8개에서 17개로 늘었습니다."
-        ]
+        ],
+        "id": "quality"
       },
       {
         "organization": "Celebridog",
@@ -54,7 +57,8 @@
         "paragraphs": [
           "운영 중인 숏폼 앱에서 메모리 사용량과 Android OOM 발생이 늘었습니다. Datadog RUM과 Flutter DevTools로 이미지 디코딩을 추적하고 다운샘플링과 WebP 변환을 적용했습니다.",
           "동일 실기기 조건에서 메모리 사용량을 약 30%, Android OOM 발생을 약 90% 줄였습니다."
-        ]
+        ],
+        "id": "celebridog"
       }
     ],
     "experiences": [
@@ -67,11 +71,13 @@
         "metrics": [
           {
             "value": "0→76.5%",
-            "label": "LCOV · 초기 구축 당시"
+            "label": "LCOV · 초기 구축 당시",
+            "scope": "contribution"
           },
           {
             "value": "20분+",
-            "label": "배포 작업 단축"
+            "label": "배포 작업 단축",
+            "scope": "contribution"
           }
         ],
         "caseStudies": [
@@ -79,40 +85,46 @@
             "title": "상담센터 운영 API와 권한·환불 처리 보완",
             "problem": "상담센터의 기본 업무 API를 구축한 뒤 계정 상태에 따른 접근 범위와 결제별 수납·환불 처리를 보완해야 했습니다.",
             "action": "Java·Spring Boot CMS 초기 구축에 참여해 로그인·예약·상담일지·스케줄·결제 API와 센터별 데이터 구분을 구현했습니다. 이후 계정·상담사의 현재 상태로 권한을 계산해 화면에 연결하고 쿠키 기반 세션의 갱신·로그아웃 경합을 보완했습니다. 결제별 수납 차감액을 기록하고 환불 시 복구 한도를 적용했으며 상담일지 열람 사유·기록과 주호소·사전·사후 심각도 입력도 연결했습니다.",
-            "result": "기존 역할·권한 체계 안에서 담당 고객·본인 예약 확인을 상태 변경보다 먼저 수행하도록 보완하고 회귀 테스트를 추가했습니다. 환불은 실제 수납 차감액까지만 복구하며, 차감 기록이 없는 기존 결제는 근사 처리합니다. 최근 변경은 2026년 11월 7일 개발 브랜치에 반영된 코드를 확인한 범위로 설명합니다. 운영 보안 검증이나 피해 감소를 측정한 결과는 아닙니다."
+            "result": "기존 역할·권한 체계 안에서 담당 고객·본인 예약 확인을 상태 변경보다 먼저 수행하도록 보완하고 회귀 테스트를 추가했습니다. 환불은 실제 수납 차감액까지만 복구하며, 차감 기록이 없는 기존 결제는 근사 처리합니다. 최근 변경은 2026년 11월 7일 개발 브랜치에 반영된 코드를 확인한 범위로 설명합니다. 운영 보안 검증이나 피해 감소를 측정한 결과는 아닙니다.",
+            "id": "center-api"
           },
           {
             "title": "Clify Connect 예약 웹과 Spring API 개발",
             "problem": "모바일 앱 외에 B2C 예약 웹에서도 예약 전 과정을 제공해야 했습니다.",
             "action": "React 19·TypeScript로 상품 탐색·상담사 선택·예약·변경·취소 화면을 개발했습니다. Spring Connect 모듈·V2 연동과 센터·내 예약 인증을 구현하고 분석 화면 마스킹과 동의 절차를 적용했습니다. 센터별 로고·법인·약관·예약금 응답을 화면에 반영하고 서버가 정한 변경·취소 가능 조건에 맞춰 버튼과 센터 문의 안내를 표시하도록 보완했습니다.",
-            "result": "AWS Amplify로 개발·운영 환경에 배포하고 커스텀 도메인을 설정했습니다. 모의 API를 사용하는 Playwright 테스트와 로직 테스트로 주요 화면과 요청을 확인했습니다. 실제 API 통합과 외부 고객의 예약·결제 성과는 별도 검증 대상입니다. 최근 센터별 제공 준비는 개발 브랜치에 반영된 코드 기준입니다."
+            "result": "AWS Amplify로 개발·운영 환경에 배포하고 커스텀 도메인을 설정했습니다. 모의 API를 사용하는 Playwright 테스트와 로직 테스트로 주요 화면과 요청을 확인했습니다. 실제 API 통합과 외부 고객의 예약·결제 성과는 별도 검증 대상입니다. 최근 센터별 제공 준비는 개발 브랜치에 반영된 코드 기준입니다.",
+            "id": "connect"
           },
           {
             "title": "검사 웹의 계약별 구성과 예약 연결",
             "problem": "한 종류의 검사를 지원하던 웹에서 계약마다 다른 검사 구성·순서를 제공하고 해석상담 예약까지 연결해야 했습니다.",
             "action": "기존 검사 웹을 인수해 여러 검사를 지원하고 응답 저장·복원·결과 조회를 처리하도록 확장했습니다. COM 설정의 검사 순서를 V2 응답과 검사·결과 화면에 연결하고 검사 없이 예약하는 경로와 서비스 이용권 사용·일정 변경·취소를 구현했습니다. R&D가 제공한 계산식·판정 기준을 코드로 옮기고 경계값 회귀 테스트를 작성했습니다.",
-            "result": "계약 설정부터 웹의 검사·예약 흐름까지 연결했습니다. 계산식 고안과 검사 타당도 연구는 R&D의 담당 범위입니다. 최근 계약·예약 확장은 개발 브랜치에 반영된 코드 기준이며 운영 DB 변경·배포·실사용 성과는 별도로 확인해야 합니다."
+            "result": "계약 설정부터 웹의 검사·예약 흐름까지 연결했습니다. 계산식 고안과 검사 타당도 연구는 R&D의 담당 범위입니다. 최근 계약·예약 확장은 개발 브랜치에 반영된 코드 기준이며 운영 DB 변경·배포·실사용 성과는 별도로 확인해야 합니다.",
+            "id": "assessments"
           },
           {
             "title": "서로 다른 DB의 예약 연동과 동시 취소 처리",
             "problem": "서로 다른 DB의 예약을 연결해야 했고 이후 동시 취소와 일정 변경·취소 경합에서 중복 처리·교착·상태 불일치를 다뤄야 했습니다.",
             "analysis": "두 시스템을 하나의 DB 트랜잭션으로 묶을 수 없어 연동 API·식별자 연결·상태 전파의 경계를 구분했습니다. 후속 취소 처리에서는 잠금 순서를 일관되게 유지하고 취소가 커밋된 뒤에 알림을 보내도록 해야 했습니다.",
             "action": "초기 예약 연동 API와 식별자 연결, 배치 가용성 조회·역검색, 검사 웹 예약 경로를 구현했습니다. AI 코딩 도구와 랩 재현을 활용해 취소 멱등 반환, 회원 → 예약의 잠금 순서, 커밋 후 취소 알림을 보완했습니다. 현재 예약 생성·실패 보상 처리와 슬롯 겹침 검사의 주요 구현은 다른 개발자의 기여와 구분합니다.",
-            "result": "선택한 포인트 결제·취소 경합을 랩에서 재현하고 예약·포인트·환불 상태를 재검증했습니다. 카드 결제, 콜백 유실과 보상 실패는 별도 검증 대상입니다."
+            "result": "선택한 포인트 결제·취소 경합을 랩에서 재현하고 예약·포인트·환불 상태를 재검증했습니다. 카드 결제, 콜백 유실과 보상 실패는 별도 검증 대상입니다.",
+            "id": "booking"
           },
           {
             "title": "FAV 키오스크 · 현장 배포 제약을 고려한 업데이트",
             "problem": "현장 키오스크의 화면과 사용자 흐름이 자주 바뀌어 수정할 때마다 단말에 APK를 다시 설치하는 운영 부담이 있었습니다. 업데이트가 진행 중인 측정을 방해해서도 안 됐습니다.",
             "analysis": "카메라·마이크 권한과 TTS·STT만 네이티브 기능이 필요했고 화면과 측정·결과 처리는 웹으로 구현할 수 있었습니다. 다만 측정 중에는 새 버전 때문에 화면이 다시 로드되지 않아야 했습니다.",
             "action": "Flutter 앱은 WebView와 네이티브 기능 연결만 맡기고 화면과 상태·API 처리는 React 웹앱에 구현했습니다. Amplify에 새 버전이 배포되면 대기 화면에서만 확인하고 다시 로드하도록 했습니다. 앱의 Android 측정 경로에서는 표시 화면·프레임 버퍼 간 크롭 좌표 변환과 0바이트 영상 오류를 수정하고 회귀 테스트를 추가했습니다. 공통 측정 모듈은 검출기 준비 뒤 시간 제한이 시작되도록 보완했습니다.",
-            "result": "화면이나 사용자 흐름을 바꿀 때 APK를 다시 배포할 필요가 없어졌고 측정 중인 사용자를 방해하지 않고 새 버전을 적용할 수 있게 됐습니다. 촬영·준비 시점 보완은 특정 오류의 수정이며, 전체 측정 완료율이나 크래시율의 개선 수치는 확인하지 않았습니다."
+            "result": "화면이나 사용자 흐름을 바꿀 때 APK를 다시 배포할 필요가 없어졌고 측정 중인 사용자를 방해하지 않고 새 버전을 적용할 수 있게 됐습니다. 촬영·준비 시점 보완은 특정 오류의 수정이며, 전체 측정 완료율이나 크래시율의 개선 수치는 확인하지 않았습니다.",
+            "id": "fav"
           },
           {
             "title": "자동화 테스트 구축과 놓친 오류 보완",
             "problem": "핵심 사용자 흐름의 회귀 검증을 수동으로 반복했고 자동화 이후에도 테스트가 놓치는 경계값과 실행 순서 의존성이 있었습니다.",
             "analysis": "반복 검증이 필요한 유즈케이스와 외부 PG 의존 여부를 먼저 구분했습니다. 이후 커버리지와 결함 검출력은 다른 문제라고 보고 선택한 로직에 오류를 넣어 테스트 반응을 확인했습니다.",
             "action": "AI 코딩 도구로 Unit·Widget·Patrol E2E 테스트 기반을 만들고 GitHub Actions·SonarQube·LCOV를 연결했습니다. 경계값·포인트 결제·환불·재생 추적 로직에 수동으로 오류를 주입해 테스트가 검출하는지 확인했습니다. 날짜나 실행 순서에 영향을 받던 테스트 3건을 수정하고 CI에서 테스트를 무작위 순서로 실행하도록 했습니다. 후속 보강에서는 실제 TokenProvider의 저장·읽기·삭제 왕복, 라우트 생성과 비동기 예외 이후의 흐름을 검증했습니다.",
-            "result": "초기 구축 당시 LCOV 라인 커버리지는 0% → 76.5%였습니다. 이후 선택한 로직의 오류 변형 19건 중 검출 수가 8건 → 17건으로 늘었습니다. 앱 전체의 결함 검출률은 아닙니다. 나머지 2건은 불필요한 코드 제거 1건과 다른 가드가 보호하는 변형 1건입니다. 실제 API 계약 검증과 실제 객체를 연결한 통합 테스트는 추가 확인이 필요합니다."
+            "result": "초기 구축 당시 LCOV 라인 커버리지는 0% → 76.5%였습니다. 이후 선택한 로직의 오류 변형 19건 중 검출 수가 8건 → 17건으로 늘었습니다. 앱 전체의 결함 검출률은 아닙니다. 나머지 2건은 불필요한 코드 제거 1건과 다른 가드가 보호하는 변형 1건입니다. 실제 API 계약 검증과 실제 객체를 연결한 통합 테스트는 추가 확인이 필요합니다.",
+            "id": "quality"
           },
           {
             "title": "Android·iOS 배포 자동화",
@@ -129,7 +141,8 @@
                 "label": "팀 배포 필요",
                 "steps": ["동일한 Fastlane lane", "Codemagic", "Cloud 배포"]
               }
-            ]
+            ],
+            "id": "delivery"
           }
         ],
         "highlights": [
@@ -172,7 +185,8 @@
             "area": "Reliability",
             "description": "동시 취소 경합을 수정하고 리마인더 발송 경로, 테스트 검출력과 앱·서버 배포 자동화를 정비했습니다."
           }
-        ]
+        ],
+        "id": "simpatico"
       },
       {
         "company": "서울거래",
@@ -183,19 +197,23 @@
         "metrics": [
           {
             "value": "100K+",
-            "label": "서비스 규모 · 재직 당시 다운로드"
+            "label": "서비스 규모 · 재직 당시 다운로드",
+            "scope": "service"
           },
           {
             "value": "40K+",
-            "label": "서비스 규모 · 재직 당시 회원"
+            "label": "서비스 규모 · 재직 당시 회원",
+            "scope": "service"
           },
           {
             "value": "14–15K",
-            "label": "서비스 규모 · 재직 당시 MAU"
+            "label": "서비스 규모 · 재직 당시 MAU",
+            "scope": "service"
           },
           {
             "value": "−20%",
-            "label": "메모리 사용량 · 미출시 앱 검증"
+            "label": "메모리 사용량 · 미출시 앱 검증",
+            "scope": "contribution"
           }
         ],
         "caseStudies": [
@@ -204,7 +222,8 @@
             "problem": "전임자 퇴사 후 코드 외 별도 인수인계 자료 없이 운영 앱을 넘겨받았습니다. 라우팅·상태·통신이 GetX의 전역 컨텍스트에 폭넓게 의존해 비즈니스 로직이 화면 이동을 수행하고, 진입하지 않은 화면의 리소스까지 생성되는 등 변경 영향과 생명주기를 파악하기 어려웠습니다.",
             "analysis": "GetX 자체보다 전역 의존과 리소스 관리 방식이 문제라고 판단했습니다. 운영 중인 앱을 직접 대규모로 수정하는 위험을 줄이기 위해 기존 앱은 필수 이슈 위주로 유지하고, 기존 기능과 일부 신규 기능을 별도 구조로 다시 구현하는 방식을 선택했습니다.",
             "action": "초기 프로젝트 설정과 dev·stage·prod 환경 분리, GoRouter 기반 라우팅과 공통 컴포넌트를 구성했습니다. 신입 개발자와 주문·종목·알림 등 기능을 나눠 구현하고 PR 리뷰를 진행했으며, Bloc 중심으로 UI 상태와 비즈니스 로직의 책임을 분리했습니다. 구조 설명·기능별 흐름·주요 라이브러리와 CI/CD·배포 절차도 문서화했습니다.",
-            "result": "리빌드를 출시 직전 검증 단계까지 완료하고, 동일한 Android 기기의 로그인 후 홈 화면 기준 메모리 사용량을 600–630MB에서 470–490MB로 줄여 약 20% 절감했습니다. 규제 환경에 따른 사업 일정과 퇴사 시점으로 재직 중 운영 출시는 진행하지 못했지만, 이후 합류한 개발자로부터 남긴 구조와 문서가 서비스 파악에 도움이 됐다는 피드백을 받았습니다."
+            "result": "리빌드를 출시 직전 검증 단계까지 완료하고, 동일한 Android 기기의 로그인 후 홈 화면 기준 메모리 사용량을 600–630MB에서 470–490MB로 줄여 약 20% 절감했습니다. 규제 환경에 따른 사업 일정과 퇴사 시점으로 재직 중 운영 출시는 진행하지 못했지만, 이후 합류한 개발자로부터 남긴 구조와 문서가 서비스 파악에 도움이 됐다는 피드백을 받았습니다.",
+            "id": "seoul-exchange"
           }
         ],
         "highlights": [
@@ -231,7 +250,8 @@
             "area": "Collaboration & Delivery",
             "description": "2인 개발에서 기반 구조와 공통 기능을 구현하고 기능 분담·PR 리뷰·문서화·배포 자동화를 진행했습니다."
           }
-        ]
+        ],
+        "id": "seoul-exchange"
       },
       {
         "company": "더즌",
@@ -242,15 +262,18 @@
         "metrics": [
           {
             "value": "6K+",
-            "label": "서비스 규모 · 재직 당시 앱 다운로드"
+            "label": "서비스 규모 · 재직 당시 앱 다운로드",
+            "scope": "service"
           },
           {
             "value": "3K+",
-            "label": "서비스 규모 · 재직 당시 인증 회원"
+            "label": "서비스 규모 · 재직 당시 인증 회원",
+            "scope": "service"
           },
           {
             "value": "900–1,000",
-            "label": "서비스 규모 · 재직 당시 MAU"
+            "label": "서비스 규모 · 재직 당시 MAU",
+            "scope": "service"
           }
         ],
         "caseStudies": [
@@ -258,14 +281,16 @@
             "title": "React Native 앱의 Flutter 재구축과 출시",
             "problem": "기존에 React Native로 개발 중이던 앱을 Flutter로 다시 개발하기로 결정해, 주요 사용자 흐름을 처음부터 구현하고 스토어 출시까지 연결해야 했습니다.",
             "action": "거주지 등록·세대 인증·전자투표와 계좌·ARS 인증을 포함한 자동이체 신청·변경·해지 화면을 구현했습니다. 사용자 입력과 인증 결과, 서버 처리 상태에 따라 완료·오류 안내와 재시도 흐름을 연결하고 출시 이후 기능 개선·운영 이슈 대응을 이어갔습니다.",
-            "result": "2022년 9월 Flutter 앱을 출시했고, 이후 시니어 개발자 퇴사 후에는 앱을 주로 담당하며 2024년 4월까지 기능 개발과 운영을 이어갔습니다."
+            "result": "2022년 9월 Flutter 앱을 출시했고, 이후 시니어 개발자 퇴사 후에는 앱을 주로 담당하며 2024년 4월까지 기능 개발과 운영을 이어갔습니다.",
+            "id": "dozn-app"
           },
           {
             "title": "백오피스 구조를 팀 규모에 맞게 단순화",
             "problem": "Flutter Web 백오피스에 도입한 Riverpod·Clean Architecture가 운영 이후 디버깅과 기능 수정 비용을 높였습니다.",
             "analysis": "직접 제안한 구조였지만 팀 규모와 실제 변경 빈도에 비해 계층 분리가 과도하다고 다시 판단했습니다.",
             "action": "사용되지 않는 Domain 계층과 추상화를 제거해 구조를 단순화하고 운영 환경에 배포했습니다.",
-            "result": "운영 기능을 수정할 때 거쳐야 하는 계층을 줄여 팀 규모에 맞는 구조로 조정했습니다."
+            "result": "운영 기능을 수정할 때 거쳐야 하는 계층을 줄여 팀 규모에 맞는 구조로 조정했습니다.",
+            "id": "dozn-backoffice"
           }
         ],
         "highlights": [
@@ -292,7 +317,8 @@
             "area": "Web",
             "description": "Flutter Web 백오피스 초기 구조·기본 CRUD와 앱 미설치 사용자를 위한 전자투표 웹을 구현했습니다."
           }
-        ]
+        ],
+        "id": "dozn"
       }
     ],
     "projects": [
@@ -309,15 +335,18 @@
         "metrics": [
           {
             "value": "10K+",
-            "label": "서비스 규모 · 다운로드"
+            "label": "서비스 규모 · 다운로드",
+            "scope": "service"
           },
           {
             "value": "−30%",
-            "label": "메모리"
+            "label": "메모리",
+            "scope": "contribution"
           },
           {
             "value": "−90%",
-            "label": "OOM"
+            "label": "OOM",
+            "scope": "contribution"
           }
         ],
         "highlights": [
@@ -326,7 +355,8 @@
           "영상 길이를 10초로 제한하고 모바일에서 구간 편집·인코딩한 결과물을 업로드하도록 해 서버의 원본 영상 처리 범위를 줄였습니다."
         ],
         "skills": ["Flutter", "Supabase", "Datadog", "Sentry", "FFmpeg"],
-        "links": []
+        "links": [],
+        "id": "celebridog"
       },
       {
         "title": "Tickie",
@@ -341,11 +371,13 @@
         "metrics": [
           {
             "value": "1인",
-            "label": "개발"
+            "label": "개발",
+            "scope": "contribution"
           },
           {
             "value": "iOS",
-            "label": "Live Activities"
+            "label": "Live Activities",
+            "scope": "contribution"
           }
         ],
         "highlights": [
@@ -360,7 +392,8 @@
           "ActivityKit",
           "Supabase"
         ],
-        "links": []
+        "links": [],
+        "id": "tickie"
       },
       {
         "title": "Cafein",
@@ -375,11 +408,13 @@
         "metrics": [
           {
             "value": "2.5K+",
-            "label": "등록 카페"
+            "label": "등록 카페",
+            "scope": "service"
           },
           {
             "value": "1.1K+",
-            "label": "사용자"
+            "label": "사용자",
+            "scope": "service"
           }
         ],
         "highlights": [
@@ -393,7 +428,8 @@
             "label": "GitHub",
             "url": "https://github.com/dalbong-cafein/cafein_flutter"
           }
-        ]
+        ],
+        "id": "cafein"
       }
     ],
     "skillGroups": [
@@ -488,17 +524,15 @@
       "navLab": "Lab",
       "navWriting": "Writing",
       "homeHeading": "경험과 생각,\n그리고 궁금한 것들.",
-      "homeIntro": "안녕하세요, 소프트웨어 엔지니어 Yoel입니다. 일하며 겪은 일과 일상의 생각, 배우고 실험한 과정을 기록합니다.",
+      "homeIntro": "일하며 배운 것과 실험으로 확인한 것, 일상의 생각을 기록합니다.",
       "viewPortfolio": "포트폴리오 보기",
       "explore": "둘러보기",
-      "portfolioIntro": "경력과 프로젝트, 문제를 해결한 과정과 결과를 소개합니다.",
+      "portfolioIntro": "회사별 경력과 사이드 프로젝트, 기술 사례를 살펴봅니다.",
       "labEyebrow": "기술과 호기심",
       "labIntro": "기술 개념을 배우고, 질문을 실험으로 확인하는 과정을 기록합니다. 가설과 결과, 실패와 다음 질문을 함께 남기는 공간입니다.",
-      "writingEyebrow": "일상과 생각",
-      "writingIntro": "일상에서 겪은 일과 생각, 돌아보고 싶은 순간들을 자유롭게 남기는 공간입니다.",
+      "writingIntro": "일상에서 겪은 일과 생각을 기록합니다.",
       "recordsEmpty": "아직 공개된 기록이 없습니다.",
       "labEmptyDescription": "학습 노트와 실험 기록이 이곳에 모입니다.",
-      "writingEmptyDescription": "일상과 생각에 관한 글이 이곳에 모입니다.",
       "notesCompatibility": "이전 Notes 주소를 유지하고 있습니다. 새 기술 기록은 Lab에서 소개합니다.",
       "visitLab": "Lab 둘러보기 →",
       "portfolioNavigation": "포트폴리오 섹션",
@@ -524,6 +558,117 @@
       "visitStats": "사이트 방문 횟수",
       "visitsToday": "오늘",
       "visitsTotal": "누적"
+    },
+    "editorial": {
+      "labels": {
+        "current": "현재 역할",
+        "impact": "주요 성과",
+        "stories": "기술 사례",
+        "selected": "대표 사례",
+        "related": "연결 사례",
+        "close": "접기",
+        "companyDetails": "업무 및 기술 상세",
+        "companyCases": "관련 사례",
+        "companyScale": "재직 당시 서비스 규모",
+        "projects": "사이드 프로젝트",
+        "skills": "업무에서 사용한 기술",
+        "empty": "공개 글 없음",
+        "lab": "질문을 실험으로 확인하는 기술 기록입니다.",
+        "writing": "일상의 경험과 생각을 돌아보는 공간입니다.",
+        "projectScale": "서비스 규모"
+      },
+      "experience": {
+        "simpatico": {
+          "summary": "심리상담·검사 플랫폼의 Flutter 앱을 운영합니다. 모바일 앱에서 시작해 이용자의 예약·검사 화면과 상담센터의 예약 관리까지 맡아 왔습니다.",
+          "points": [
+            "Flutter 앱 기능과 구조를 개선하고 Android·iOS 배포 및 네이티브 연동을 맡았습니다.",
+            "이용자가 상담 상품과 상담사를 고르고 예약·변경·취소할 수 있는 웹을 개발했습니다. 검사 응답 저장·복원과 결과 조회도 구현했습니다.",
+            "상담센터 운영 API 초기 구축에 참여했습니다. 앱과 센터의 별도 예약 DB를 잇는 초기 API를 구현하고 동시 취소 요청의 중복 처리를 방지하도록 보완했습니다.",
+            "선택한 오류 변형을 기준으로 테스트를 보강하고 앱·서버 배포를 자동화했습니다. 앱 배포 1회당 반복 작업을 20분 이상 줄였습니다."
+          ],
+          "stack": [
+            "Flutter",
+            "React",
+            "TypeScript",
+            "Spring Boot",
+            "PostgreSQL"
+          ]
+        },
+        "seoul-exchange": {
+          "summary": "비상장 주식 거래 Flutter 앱을 인수해 운영하면서, 새 앱을 함께 설계하고 리빌드했습니다.",
+          "points": [
+            "Native SDK·증권사 WebView·실시간 시세 연동을 운영했습니다.",
+            "2인 개발에서 기반 구조와 공통 기능을 맡고 PR 리뷰, 문서화, 배포 자동화를 진행했습니다.",
+            "같은 Android 기기의 로그인 후 홈 화면에서 600–630MB → 470–490MB를 확인했습니다. 신규 앱은 재직 중 미출시였습니다."
+          ],
+          "stack": ["Flutter", "Bloc", "WebSocket", "Fastlane"]
+        },
+        "dozn": {
+          "summary": "React Native를 대체할 Flutter 앱을 시니어 개발자와 함께 구축·출시하고 이후 개발과 운영을 맡았습니다.",
+          "points": [
+            "아파트 관리 서비스의 Flutter 앱을 2022년 9월 출시했습니다. 세대 인증과 전자투표, 계좌·ARS 인증을 거치는 자동이체 신청·변경·해지 화면을 구현했습니다.",
+            "관리사무소용 Flutter Web 백오피스의 초기 구조와 기본 CRUD, 앱 미설치 사용자를 위한 전자투표 웹을 구현했습니다.",
+            "오류 모니터링을 운영 흐름에 연결하고 Fastlane으로 앱 배포를 자동화했습니다."
+          ],
+          "stack": ["Flutter", "Flutter Web", "Firebase", "Fastlane"]
+        }
+      },
+      "impacts": [
+        {
+          "id": "booking",
+          "value": "예약 정합성",
+          "context": "Clify · 예약 연동과 동시 취소 중복 처리 방지. 선택한 포인트 결제·취소 시나리오 랩 검증"
+        },
+        {
+          "id": "celebridog",
+          "value": "약 90% 감소",
+          "context": "Celebridog · 동일 실기기 조건의 Android OOM 발생"
+        },
+        {
+          "id": "quality",
+          "value": "8/19 → 17/19",
+          "context": "Clify · 선택한 오류 변형에서 테스트가 검출한 수"
+        }
+      ],
+      "cases": [
+        {
+          "id": "booking",
+          "title": "Clify 예약 정합성",
+          "organization": "유쾌한프로젝트",
+          "summary": "예약 DB가 나뉘어 있었고 동시 취소 때 중복 처리가 발생할 수 있었습니다. 초기 연동을 구현하고 같은 취소 요청이 중복 처리되지 않도록 보완했습니다. 선택한 포인트 결제·취소 시나리오를 랩에서 검증했으며 운영 효과는 측정하지 않았습니다.",
+          "detailLabel": "연동 설계와 랩 검증"
+        },
+        {
+          "id": "celebridog",
+          "title": "Celebridog 모바일 성능",
+          "organization": "사이드 프로젝트",
+          "summary": "숏폼 앱에서 과도한 이미지 디코딩으로 Android OOM이 늘었습니다. 원인 추적과 디코딩 개선을 맡아 동일 실기기 조건에서 메모리 약 30%, Android OOM 약 90% 감소를 확인했습니다.",
+          "detailLabel": "원인 추적과 측정 조건"
+        },
+        {
+          "id": "quality",
+          "title": "Clify 테스트 개선",
+          "organization": "유쾌한프로젝트",
+          "summary": "커버리지만으로는 테스트가 놓치는 오류를 알기 어려웠습니다. 놓친 경계값과 실패 경로를 보강해 선택한 오류 변형 19개 중 검출 수를 8개에서 17개로 늘렸습니다. 앱 전체의 결함 검출률은 측정하지 않았습니다.",
+          "detailLabel": "테스트 설계와 검증 범위"
+        },
+        {
+          "id": "seoul-exchange",
+          "title": "Flutter 거래 앱 리빌드",
+          "organization": "서울거래",
+          "summary": "동일 Android 기기의 로그인 후 홈 화면에서 600–630MB → 470–490MB를 확인했습니다. 신규 앱은 재직 중 미출시였습니다.",
+          "detailLabel": "리빌드와 메모리 비교"
+        },
+        {
+          "id": "fav",
+          "title": "FAV 키오스크 업데이트",
+          "organization": "유쾌한프로젝트",
+          "summary": "Flutter Shell 안에 React 업무 화면을 WebView로 넣고, 대기 화면에서만 업데이트하도록 구현했습니다. 전체 측정 완료율 개선은 확인하지 않았습니다.",
+          "detailLabel": "현장 업데이트 방식"
+        }
+      ],
+      "projectRole": "앱의 소셜 로그인·지도 탐색·리뷰를 구현하고, 지도 이동과 위치 변화에 따른 API 요청을 줄였습니다.",
+      "dogProject": "반려견 숏폼 SNS의 Flutter 앱 구조와 영상 편집을 맡았습니다. 출시 후 약 1년간 운영했고, 인증·DB·Storage는 다른 개발자가 구축했습니다."
     }
   },
   "en": {
@@ -533,7 +678,7 @@
       "role": "Software Engineer",
       "email": "hoheho18@gmail.com",
       "headline": "Building services.\nSolving problems in production.",
-      "intro": "I build and maintain Android and iOS services with Flutter. More recently, I have also worked on React booking and assessment websites and Spring Boot APIs, connecting booking data between the app and counseling centers and improving authorization, refund handling, testing, and releases.",
+      "intro": "I build and operate Android and iOS apps with Flutter. My recent work also spans React web apps and Spring Boot APIs, including booking integration, test improvements, and automated releases.",
       "links": [
         {
           "label": "GitHub",
@@ -557,7 +702,8 @@
           "The app and counseling platform managed bookings in separate databases. I built the initial integration APIs and ID mapping between them.",
           "Later, I made cancellation idempotent and aligned row-lock ordering where schedule changes and cancellations competed. Notifications now follow the cancellation commit.",
           "I reproduced selected point-payment and cancellation scenarios in a separate test environment, checking booking, point-balance, and refund state together."
-        ]
+        ],
+        "id": "booking"
       },
       {
         "organization": "Simpatico Project",
@@ -565,7 +711,8 @@
         "paragraphs": [
           "I contributed to the initial CMS build, implementing counseling-center booking, counseling-note, schedule, and payment APIs in Java/Spring Boot. I later refined account-based access and receipt/refund handling within the existing authorization structure.",
           "I developed a React/TypeScript website covering product browsing, booking, rescheduling, and cancellation, then deployed it to AWS Amplify. I connected center information and booking authentication, and later updated settings and screens to prepare for use by individual centers."
-        ]
+        ],
+        "id": "center-api"
       },
       {
         "organization": "Simpatico Project",
@@ -573,7 +720,8 @@
         "paragraphs": [
           "Coverage alone did not show whether the tests caught real faults. Using AI coding tools, I injected faults into selected logic and added tests for missed boundaries and failure scenarios.",
           "Among 19 selected fault variants, the number detected by tests rose from 8 to 17."
-        ]
+        ],
+        "id": "quality"
       },
       {
         "organization": "Celebridog",
@@ -581,7 +729,8 @@
         "paragraphs": [
           "Memory use and Android OOM occurrences increased in the live short-video app. I traced image decoding with Datadog RUM and Flutter DevTools, then applied downsampling and WebP conversion.",
           "Under the same physical-device conditions, memory use decreased by about 30%, and Android OOM occurrences by about 90%."
-        ]
+        ],
+        "id": "celebridog"
       }
     ],
     "experiences": [
@@ -594,11 +743,13 @@
         "metrics": [
           {
             "value": "0→76.5%",
-            "label": "LCOV · initial test foundation"
+            "label": "LCOV · initial test foundation",
+            "scope": "contribution"
           },
           {
             "value": "20+ min",
-            "label": "saved per release"
+            "label": "saved per release",
+            "scope": "contribution"
           }
         ],
         "caseStudies": [
@@ -606,40 +757,46 @@
             "title": "Counseling-center APIs, authorization, and refund handling",
             "problem": "After building the core APIs for center operations, account-based access and payment-specific receipt and refund handling needed further work.",
             "action": "I contributed to the initial Java/Spring Boot CMS build, implementing login, booking, counseling-note, schedule, and payment APIs, plus center-level data separation. I later connected permissions calculated from current account and counselor state to the UI and addressed refresh/logout races in cookie-based sessions. I recorded receipt deductions per payment, limited restoration on refund, and connected note-access reasons and logs, presenting concerns, and pre/post severity fields.",
-            "result": "Within the existing role and authorization structure, I placed assigned-customer and own-booking checks before state changes and added regression tests. Refunds restore no more than the recorded receipt deduction; older payments without that record use an approximation. Recent changes were confirmed in development branches as of November 7, 2026; production security and reductions in harm have not been measured."
+            "result": "Within the existing role and authorization structure, I placed assigned-customer and own-booking checks before state changes and added regression tests. Refunds restore no more than the recorded receipt deduction; older payments without that record use an approximation. Recent changes were confirmed in development branches as of November 7, 2026; production security and reductions in harm have not been measured.",
+            "id": "center-api"
           },
           {
             "title": "Clify Connect booking website and Spring APIs",
             "problem": "The complete booking flow needed to be available through a B2C website as well as the mobile app.",
             "action": "I developed React 19/TypeScript interfaces for product browsing, counselor selection, booking, rescheduling, and cancellation. I also implemented the Spring Connect module, V2 integration, center and booking authentication, analytics masking, and consent. I also connected center-specific logos, legal details, terms, and booking deposits to the UI, and used server-provided change/cancellation eligibility to show actions or center-contact guidance.",
-            "result": "I configured AWS Amplify deployments for development and production environments and custom domains. I checked key screens and requests with Playwright tests using mock APIs and logic tests. Real API integration and external-customer booking/payment outcomes require separate verification. Recent preparation for center-specific use is limited to changes reflected in development branches."
+            "result": "I configured AWS Amplify deployments for development and production environments and custom domains. I checked key screens and requests with Playwright tests using mock APIs and logic tests. Real API integration and external-customer booking/payment outcomes require separate verification. Recent preparation for center-specific use is limited to changes reflected in development branches.",
+            "id": "connect"
           },
           {
             "title": "Contract-specific assessments and booking on the web",
             "problem": "A website supporting one assessment needed to handle contract-specific assessment sets and ordering, as well as consultation booking.",
             "action": "I took over the existing assessment website and extended it to multiple assessments, response persistence and recovery, and result lookup. I connected assessment ordering from COM settings through V2 responses to assessment and result screens, and implemented booking without assessments, service-pass use, rescheduling, and cancellation. I translated R&D-provided scoring formulas and classification rules into code and added boundary regression tests.",
-            "result": "I connected contract configuration to the web assessment and booking flows. R&D owns formula design and assessment-validity research. Recent contract and booking extensions are described from code reflected in development branches; production database changes, deployment, and customer outcomes require separate confirmation."
+            "result": "I connected contract configuration to the web assessment and booking flows. R&D owns formula design and assessment-validity research. Recent contract and booking extensions are described from code reflected in development branches; production database changes, deployment, and customer outcomes require separate confirmation.",
+            "id": "assessments"
           },
           {
             "title": "Cross-database booking integration and concurrent cancellation",
             "problem": "Bookings in separate databases needed to be linked. Later, concurrent cancellation and schedule-change races exposed duplicate handling, deadlocks, and inconsistent states.",
             "analysis": "The systems could not share one database transaction, so I separated integration APIs, ID mapping, and state propagation. Cancellation handling also needed consistent lock ordering and notifications sent only after the cancellation committed.",
             "action": "I implemented the initial integration APIs and ID mapping, batch availability lookup, reverse search, and assessment-web booking path. Using AI coding tools and lab reproduction, I improved idempotent cancellation responses, member-before-booking lock ordering, and post-commit cancellation notifications. The main implementations of current booking creation, failure compensation, and slot-overlap checks include other developers’ contributions and are separate from this work.",
-            "result": "Reproduced selected point-payment and cancellation races in the lab and rechecked booking, point-balance, and refund state. Card payments, lost callbacks, and failed compensation require separate validation."
+            "result": "Reproduced selected point-payment and cancellation races in the lab and rechecked booking, point-balance, and refund state. Card payments, lost callbacks, and failed compensation require separate validation.",
+            "id": "booking"
           },
           {
             "title": "FAV kiosk · Updating on-site devices without interrupting measurements",
             "problem": "Frequent changes to the kiosk screens and user journey required reinstalling the APK on each device. Updates also had to avoid interrupting measurements in progress.",
             "analysis": "Only camera and microphone permissions, text-to-speech, and speech-to-text required native integration. Screens, measurement, and result processing could run on the web, provided a new version did not reload the screen mid-session.",
             "action": "I limited the Flutter app to a WebView and native integrations, and built the UI, state, and API handling in React. The app checked for new Amplify deployments and reloaded only on the idle screen. In the app’s Android measurement path, I fixed crop-coordinate conversion between the display and frame buffer, addressed zero-byte video output, and added regression tests. In the shared measurement module, I moved the start of the time limit until after detector readiness.",
-            "result": "Changes to screens and user flows no longer required reinstalling the APK, and new versions could be applied without interrupting a measurement session. Capture and readiness changes address specific errors; improvements in overall measurement completion or crash rates have not been established."
+            "result": "Changes to screens and user flows no longer required reinstalling the APK, and new versions could be applied without interrupting a measurement session. Capture and readiness changes address specific errors; improvements in overall measurement completion or crash rates have not been established.",
+            "id": "fav"
           },
           {
             "title": "Building automated tests and covering missed faults",
             "problem": "Core user journeys needed repeated manual regression checks. Even after automation, boundary gaps and execution-order dependencies remained.",
             "analysis": "I first scoped repeatable use cases and external payment dependencies. Later, I treated coverage and fault detection as different questions and checked how tests responded to injected faults in selected logic.",
             "action": "Using AI coding tools, I built Unit, Widget, and Patrol E2E tests and connected GitHub Actions, SonarQube, and LCOV. I manually injected faults into boundary, point-payment, refund, and playback-tracking logic to check whether tests caught them. I fixed three tests affected by dates or execution order and randomized test order in CI. Follow-up tests covered storage/read/delete round trips with the real TokenProvider, route construction, and continuation after asynchronous exceptions.",
-            "result": "Initial LCOV line coverage rose from 0% to 76.5%. Later, detection increased from 8 to 17 of 19 fault variants in selected logic; this is not an app-wide defect detection rate. The other two involved one unnecessary code removal and one variant protected by another guard. Further checks are needed for real API-contract validation and integration tests using real components."
+            "result": "Initial LCOV line coverage rose from 0% to 76.5%. Later, detection increased from 8 to 17 of 19 fault variants in selected logic; this is not an app-wide defect detection rate. The other two involved one unnecessary code removal and one variant protected by another guard. Further checks are needed for real API-contract validation and integration tests using real components.",
+            "id": "quality"
           },
           {
             "title": "Automating Android and iOS releases",
@@ -656,7 +813,8 @@
                 "label": "When the team needed access",
                 "steps": ["Same Fastlane lanes", "Codemagic", "Cloud release"]
               }
-            ]
+            ],
+            "id": "delivery"
           }
         ],
         "highlights": [
@@ -699,7 +857,8 @@
             "area": "Reliability",
             "description": "Concurrent cancellation fixes, reminder delivery paths, test fault detection, and app/server release automation."
           }
-        ]
+        ],
+        "id": "simpatico"
       },
       {
         "company": "Seoul Exchange",
@@ -710,19 +869,23 @@
         "metrics": [
           {
             "value": "100K+",
-            "label": "Service scale during tenure · downloads"
+            "label": "Service scale during tenure · downloads",
+            "scope": "service"
           },
           {
             "value": "40K+",
-            "label": "Service scale during tenure · members"
+            "label": "Service scale during tenure · members",
+            "scope": "service"
           },
           {
             "value": "14–15K",
-            "label": "Service scale during tenure · MAU"
+            "label": "Service scale during tenure · MAU",
+            "scope": "service"
           },
           {
             "value": "−20%",
-            "label": "memory use · unreleased app validation"
+            "label": "memory use · unreleased app validation",
+            "scope": "contribution"
           }
         ],
         "caseStudies": [
@@ -731,7 +894,8 @@
             "problem": "After the previous developer left, I inherited the live app with only the codebase as a reference. Routing, state, and networking depended heavily on global GetX context. Business logic triggered navigation, and resources were created for screens that had never been opened, making it difficult to trace resource lifecycles and understand the impact of changes.",
             "analysis": "The issue was global coupling and resource management, rather than GetX itself. To limit the risk of extensive changes to a live app, I kept maintenance focused on essential fixes and rebuilt existing features and selected new ones in a separate structure.",
             "action": "I set up the project, dev/stage/prod environments, GoRouter routing, and shared components. A junior developer and I split responsibility for features such as orders, stock listings, and notifications, and used PR reviews to keep implementations consistent. Bloc separated UI state from business logic. I documented the architecture, feature flows, key libraries, CI/CD, and release procedures.",
-            "result": "The rebuild reached pre-release validation. On the same Android device, home-screen memory use after login fell from 600–630 MB to 470–490 MB, about 20%. Regulatory constraints affected the business timeline, and the app did not reach production during my tenure. A developer who joined later said the architecture and documentation helped them understand the service."
+            "result": "The rebuild reached pre-release validation. On the same Android device, home-screen memory use after login fell from 600–630 MB to 470–490 MB, about 20%. Regulatory constraints affected the business timeline, and the app did not reach production during my tenure. A developer who joined later said the architecture and documentation helped them understand the service.",
+            "id": "seoul-exchange"
           }
         ],
         "highlights": [
@@ -758,7 +922,8 @@
             "area": "Collaboration & Delivery",
             "description": "In a two-developer effort, I built foundations/shared features and handled task division, PR review, documentation, and release automation."
           }
-        ]
+        ],
+        "id": "seoul-exchange"
       },
       {
         "company": "DOZN",
@@ -769,15 +934,18 @@
         "metrics": [
           {
             "value": "6K+",
-            "label": "Service scale during tenure · app downloads"
+            "label": "Service scale during tenure · app downloads",
+            "scope": "service"
           },
           {
             "value": "3K+",
-            "label": "Service scale during tenure · verified members"
+            "label": "Service scale during tenure · verified members",
+            "scope": "service"
           },
           {
             "value": "900–1,000",
-            "label": "Service scale during tenure · MAU"
+            "label": "Service scale during tenure · MAU",
+            "scope": "service"
           }
         ],
         "caseStudies": [
@@ -785,14 +953,16 @@
             "title": "Rebuilding and launching a React Native app in Flutter",
             "problem": "Once the team decided to replace the React Native app under development with Flutter, we needed to rebuild the main user journeys and prepare the app for release on the app stores.",
             "action": "I implemented address registration, household verification, electronic voting, and direct-debit setup, changes, and cancellation, including bank-account and ARS authentication. I connected user input, authentication results, and server state to completion, error, and retry flows, then continued feature improvements and operational fixes after launch.",
-            "result": "We released the Flutter app in September 2022. After the senior developer left, I took primary responsibility for the app and continued development and operations through April 2024."
+            "result": "We released the Flutter app in September 2022. After the senior developer left, I took primary responsibility for the app and continued development and operations through April 2024.",
+            "id": "dozn-app"
           },
           {
             "title": "Simplifying the back office to match the team",
             "problem": "The Riverpod and Clean Architecture setup in the Flutter Web back office increased debugging and feature-change costs after launch.",
             "analysis": "Although I had proposed the architecture, I reassessed it as too layered for the team size and actual frequency of changes.",
             "action": "I removed the unused domain layer and abstractions, simplified the structure, and deployed the changes to production.",
-            "result": "Changes to back office features involved fewer layers, making the architecture more manageable for the team."
+            "result": "Changes to back office features involved fewer layers, making the architecture more manageable for the team.",
+            "id": "dozn-backoffice"
           }
         ],
         "highlights": [
@@ -819,7 +989,8 @@
             "area": "Web",
             "description": "Implemented the initial Flutter Web backoffice structure/basic CRUD and mobile voting web for users without the app."
           }
-        ]
+        ],
+        "id": "dozn"
       }
     ],
     "projects": [
@@ -836,15 +1007,18 @@
         "metrics": [
           {
             "value": "10K+",
-            "label": "Service scale · downloads"
+            "label": "Service scale · downloads",
+            "scope": "service"
           },
           {
             "value": "−30%",
-            "label": "memory"
+            "label": "memory",
+            "scope": "contribution"
           },
           {
             "value": "−90%",
-            "label": "OOM"
+            "label": "OOM",
+            "scope": "contribution"
           }
         ],
         "highlights": [
@@ -853,7 +1027,8 @@
           "Limited videos to 10 seconds and uploaded the mobile-trimmed/encoded result, reducing the server’s raw-video processing responsibilities."
         ],
         "skills": ["Flutter", "Supabase", "Datadog", "Sentry", "FFmpeg"],
-        "links": []
+        "links": [],
+        "id": "celebridog"
       },
       {
         "title": "Tickie",
@@ -868,11 +1043,13 @@
         "metrics": [
           {
             "value": "1",
-            "label": "developer"
+            "label": "developer",
+            "scope": "contribution"
           },
           {
             "value": "iOS",
-            "label": "Live Activities"
+            "label": "Live Activities",
+            "scope": "contribution"
           }
         ],
         "highlights": [
@@ -887,7 +1064,8 @@
           "ActivityKit",
           "Supabase"
         ],
-        "links": []
+        "links": [],
+        "id": "tickie"
       },
       {
         "title": "Cafein",
@@ -902,11 +1080,13 @@
         "metrics": [
           {
             "value": "2.5K+",
-            "label": "listed cafés"
+            "label": "listed cafés",
+            "scope": "service"
           },
           {
             "value": "1.1K+",
-            "label": "users"
+            "label": "users",
+            "scope": "service"
           }
         ],
         "highlights": [
@@ -920,7 +1100,8 @@
             "label": "GitHub",
             "url": "https://github.com/dalbong-cafein/cafein_flutter"
           }
-        ]
+        ],
+        "id": "cafein"
       }
     ],
     "skillGroups": [
@@ -1015,17 +1196,15 @@
       "navLab": "Lab",
       "navWriting": "Writing",
       "homeHeading": "Experiences, thoughts,\nand things I wonder about.",
-      "homeIntro": "I’m Yoel, a software engineer. I write about my work, everyday thoughts, and what I learn through experiments.",
+      "homeIntro": "I write about what I learn at work, what I find through experiments, and thoughts from everyday life.",
       "viewPortfolio": "View portfolio",
       "explore": "Explore",
-      "portfolioIntro": "My work, projects, and the decisions behind the results.",
+      "portfolioIntro": "Work by company, side projects, and engineering case studies.",
       "labEyebrow": "TECHNOLOGY & CURIOSITY",
       "labIntro": "A space for learning technical concepts and exploring questions through experiments: hypotheses, results, failures, and what to investigate next.",
-      "writingEyebrow": "LIFE & THOUGHTS",
-      "writingIntro": "A space for everyday experiences, thoughts, and moments I want to reflect on, without a fixed topic or category.",
+      "writingIntro": "Notes and reflections on everyday life.",
       "recordsEmpty": "No records published yet.",
       "labEmptyDescription": "Learning notes and experiment reports will appear here.",
-      "writingEmptyDescription": "Writing about everyday life and thoughts will appear here.",
       "notesCompatibility": "The original Notes URLs are still available. New technical records will appear in Lab.",
       "visitLab": "Explore Lab →",
       "portfolioNavigation": "Portfolio sections",
@@ -1051,6 +1230,117 @@
       "visitStats": "Site visits",
       "visitsToday": "Today",
       "visitsTotal": "Total"
+    },
+    "editorial": {
+      "labels": {
+        "current": "Current role",
+        "impact": "Selected impact",
+        "stories": "Case studies",
+        "selected": "Selected cases",
+        "related": "Related cases",
+        "close": "Close details",
+        "companyDetails": "Responsibilities and technical details",
+        "companyCases": "Related cases",
+        "companyScale": "Service scale during my tenure",
+        "projects": "Side projects",
+        "skills": "Tools I use at work",
+        "empty": "No public posts",
+        "lab": "Technical experiments and what they revealed.",
+        "writing": "Notes on everyday life and experiences.",
+        "projectScale": "Service scale"
+      },
+      "experience": {
+        "simpatico": {
+          "summary": "I maintain the Flutter app for a counseling and assessment platform. My work has grown to cover booking and assessment screens for users and booking management for counseling centers.",
+          "points": [
+            "Developed Flutter features and app structure, handled Android and iOS releases, and integrated native features.",
+            "I built a website where users can choose a counseling service and counselor, make an appointment, and change or cancel it. I also implemented saving and restoring assessment responses and viewing results.",
+            "I contributed to the initial counseling-center APIs. I built the first API linking the app and center booking databases and improved concurrent cancellation handling to prevent duplicate processing.",
+            "Improved tests against a defined set of fault variants and automated app and server releases. This cut at least 20 minutes of manual work per app release."
+          ],
+          "stack": [
+            "Flutter",
+            "React",
+            "TypeScript",
+            "Spring Boot",
+            "PostgreSQL"
+          ]
+        },
+        "seoul-exchange": {
+          "summary": "I took over a Flutter app for private stock trading and kept it running while co-developing a replacement.",
+          "points": [
+            "Maintained native SDK, brokerage WebView, and live quote integrations.",
+            "Built shared features and app foundations on a two-developer team, with PR reviews, documentation, and release automation.",
+            "Measured 600–630 MB → 470–490 MB on the same Android device, on the home screen after login. The rebuild stayed unreleased during my tenure."
+          ],
+          "stack": ["Flutter", "Bloc", "WebSocket", "Fastlane"]
+        },
+        "dozn": {
+          "summary": "I built and shipped a Flutter replacement for a React Native app with a senior developer, then maintained and extended it.",
+          "points": [
+            "The Flutter app for apartment management launched in September 2022. I implemented household verification, electronic voting, and screens for setting up, changing, and canceling direct debits with bank-account and ARS authentication.",
+            "Built the foundations and basic CRUD for the Flutter Web back office, plus web-based electronic voting for users without the app.",
+            "Integrated error monitoring into daily operations and automated app releases with Fastlane."
+          ],
+          "stack": ["Flutter", "Flutter Web", "Firebase", "Fastlane"]
+        }
+      },
+      "impacts": [
+        {
+          "id": "booking",
+          "value": "Booking integrity",
+          "context": "Clify · linked bookings and prevented double processing of concurrent cancellations. Lab checks on selected points payments and cancellations."
+        },
+        {
+          "id": "celebridog",
+          "value": "~90% fewer",
+          "context": "Celebridog · Android OOM events under identical conditions on the same device"
+        },
+        {
+          "id": "quality",
+          "value": "8/19 → 17/19",
+          "context": "Clify · number of selected fault variants caught by tests"
+        }
+      ],
+      "cases": [
+        {
+          "id": "booking",
+          "title": "Clify booking integrity",
+          "organization": "Simpatico Project",
+          "summary": "Bookings lived in separate databases, and concurrent cancellations could be processed twice. I built the initial integration and made repeated cancellation requests return without reprocessing. Lab checks covered selected points payment and cancellation scenarios. Production impact was not measured.",
+          "detailLabel": "Integration and lab checks"
+        },
+        {
+          "id": "celebridog",
+          "title": "Celebridog mobile performance",
+          "organization": "Side project",
+          "summary": "Excess image decoding was driving more out-of-memory events in the short-video app. I profiled the app and improved decoding. Under identical conditions on the same device, memory fell by about 30% and Android OOM events by about 90%.",
+          "detailLabel": "Diagnosis and measurements"
+        },
+        {
+          "id": "quality",
+          "title": "Clify test effectiveness",
+          "organization": "Simpatico Project",
+          "summary": "Coverage alone could not tell me which faults the tests missed. I added tests for missed edge cases and failure paths, raising detection from 8 to 17 of 19 selected fault variants. App-wide defect detection was not measured.",
+          "detailLabel": "Test design and validation"
+        },
+        {
+          "id": "seoul-exchange",
+          "title": "Flutter trading app rebuild",
+          "organization": "Seoul Exchange",
+          "summary": "The post-login home screen used 600–630 MB before and 470–490 MB after on the same Android device. The rebuild stayed unreleased during my tenure.",
+          "detailLabel": "Rebuild and memory checks"
+        },
+        {
+          "id": "fav",
+          "title": "FAV kiosk updates",
+          "organization": "Simpatico Project",
+          "summary": "I embedded the React interface in a Flutter WebView and made updates reload only on the standby screen. An improvement in overall assessment completion was not measured.",
+          "detailLabel": "On-site update flow"
+        }
+      ],
+      "projectRole": "I built social login, map browsing, and reviews and reduced API requests when the map or device location changed.",
+      "dogProject": "I owned the Flutter app structure and video editing for a short-video social app for dog owners. We ran it for about a year after launch. Another developer built authentication, the database, and storage."
     }
   }
 }

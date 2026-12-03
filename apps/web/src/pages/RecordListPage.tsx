@@ -12,10 +12,10 @@ export default function RecordListPage({ kind }: { kind: Section }) {
         id="top"
       >
         <div className="hero-copy">
-          <p className="eyebrow">{isLab ? ui.labEyebrow : ui.writingEyebrow}</p>
+          {isLab && <p className="eyebrow">{ui.labEyebrow}</p>}
           <h1>
             {isLab ? ui.navLab : ui.navWriting}
-            <span aria-hidden="true">.</span>
+            {isLab && <span aria-hidden="true">.</span>}
           </h1>
           <p className="hero-intro">{isLab ? ui.labIntro : ui.writingIntro}</p>
         </div>
@@ -64,7 +64,7 @@ export default function RecordListPage({ kind }: { kind: Section }) {
         ) : (
           <div className="collection-empty">
             <h2 id={`${kind}-status`}>{ui.recordsEmpty}</h2>
-            <p>{isLab ? ui.labEmptyDescription : ui.writingEmptyDescription}</p>
+            {isLab && <p>{ui.labEmptyDescription}</p>}
             <nav aria-labelledby={`${kind}-status`}>
               <a href={localizedHref('/')}>{ui.navHome} →</a>
               <a href={localizedHref(isLab ? '/portfolio/' : '/lab/')}>

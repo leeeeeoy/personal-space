@@ -1,3 +1,4 @@
+import { useEffect, useRef, type MouseEvent } from 'react'
 import {
   Arrow,
   PortfolioNav,
@@ -10,7 +11,6 @@ import {
   MemoryFigure,
   QualityFigure,
 } from './PortfolioFigures'
-import { evidence } from './portfolioEvidence'
 import './portfolio.css'
 
 function LinkIcon({ label }: { label: string }) {
@@ -46,107 +46,413 @@ function LinkIcon({ label }: { label: string }) {
   )
 }
 
-const english = language === 'en'
-const [currentRole, exchange] = content.experiences
-const [bookingImpact, centerImpact, qualityImpact, dogImpact] =
-  content.featuredImpacts
-const booking = currentRole.caseStudies[3]
-const kiosk = currentRole.caseStudies[4]
-const quality = currentRole.caseStudies[5]
-const memory = exchange.caseStudies[0]
-const dog = content.projects[0]
-const memoryProof = `${evidence.memory.before.join('–')} → ${evidence.memory.after.join('–')} MB`
-const qualityProof = `${evidence.quality.before}/${evidence.quality.total} → ${evidence.quality.after}/${evidence.quality.total}`
-const stories = [
-  {
-    id: 'celebridog',
-    name: dog.title,
-    impact: dogImpact,
-    proof: english
-      ? 'Android OOM · same device conditions'
-      : 'Android OOM · 동일 실기기 조건',
-  },
-  {
-    id: 'seoul-exchange',
-    name: exchange.company,
-    study: memory,
-    proof: `${memoryProof} · ${english ? 'unreleased' : '미출시'}`,
-  },
-  {
-    id: 'booking',
-    name: english ? 'Clify booking integrity' : 'Clify 예약 정합성',
-    study: booking,
-    impact: bookingImpact,
-    proof: english
-      ? 'Selected points scenarios · Lab validation'
-      : '선택한 포인트 시나리오 · 랩 검증',
-  },
-  {
-    id: 'quality',
-    name: english ? 'Clify testing & quality' : 'Clify 테스트 및 품질',
-    study: quality,
-    impact: qualityImpact,
-    proof: `${qualityProof} · ${english ? 'selected faults' : '선택한 오류 변형'}`,
-  },
-  {
-    id: 'fav',
-    name: english ? 'FAV kiosk' : 'FAV 키오스크',
-    study: kiosk,
-    proof: english
-      ? 'Updates on the standby screen'
-      : '대기 화면에서 새 버전 적용',
-  },
-]
-const selectedHeading = english
-  ? 'Selected Engineering Stories'
-  : '대표 엔지니어링 사례'
+const { editorial, experiences, featuredImpacts, profile, projects } = content
+const { labels } = editorial
+const experienceCopy = new Map(Object.entries(editorial.experience))
+const studies = experiences.flatMap((experience) => experience.caseStudies)
+const storyIds = new Set(editorial.cases.map(({ id }) => id))
+type Study = (typeof studies)[number]
+type Story = (typeof editorial.cases)[number]
 
-type CaseStudy = (typeof content.experiences)[number]['caseStudies'][number]
+const figures = {
+  booking: <BookingFigure />,
+  quality: <QualityFigure />,
+  fav: <KioskFigure />,
+  'seoul-exchange': (
+    <MemoryFigure
+      caption={
+        language === 'en'
+          ? 'Same Android device, home screen after login. The rebuild was unreleased during my tenure.'
+          : '동일 Android 기기의 로그인 후 홈 화면을 비교했습니다. 재직 중 리빌드는 미출시였습니다.'
+      }
+    />
+  ),
+}
 
-function CaseText({ study }: { study: CaseStudy }) {
+function CaseText({ study }: { study: Study }) {
+  const sections = [
+    [ui.problem, study.problem],
+    [ui.analysis, 'analysis' in study ? study.analysis : undefined],
+    [ui.action, study.action],
+    [ui.result, study.result],
+  ] as const
   return (
-    <dl className="story-copy">
-      <div>
-        <dt>{ui.problem}</dt>
-        <dd>{study.problem}</dd>
-      </div>
-      {'analysis' in study && (
-        <div>
-          <dt>{ui.analysis}</dt>
-          <dd>{study.analysis}</dd>
+    <>
+      <dl className="story-copy">
+        {sections.map(
+          ([label, value]) =>
+            value && (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ),
+        )}
+      </dl>
+      {'flow' in study && study.flow && (
+        <div className="case-flow" aria-label={`${study.title} ${ui.flow}`}>
+          {study.flow.map((flow) => (
+            <section key={flow.label}>
+              <h5>{flow.label}</h5>
+              <ol>
+                {flow.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+            </section>
+          ))}
         </div>
       )}
-      <div>
-        <dt>{ui.action}</dt>
-        <dd>{study.action}</dd>
+    </>
+  )
+}
+
+function DisclosureLabel({ open }: { open: string }) {
+  return (
+    <>
+      <span className="detail-open">{open}</span>
+      <span className="detail-close">{labels.close}</span>
+    </>
+  )
+}
+
+function StoryRow({
+  story,
+  previous,
+  next,
+}: {
+  story: Story
+  previous?: Story
+  next?: Story
+}) {
+  const study = studies.find(({ id }) => id === story.id)
+  const dog =
+    story.id === 'celebridog'
+      ? projects.find(({ id }) => id === story.id)
+      : undefined
+  const impact = dog && featuredImpacts.find(({ id }) => id === story.id)
+  const figure = figures[story.id as keyof typeof figures]
+  return (
+    <article
+      className="editorial-story"
+      id={story.id}
+      data-case-anchor
+      tabIndex={-1}
+      aria-labelledby={`${story.id}-title`}
+    >
+      <div className="editorial-story-intro">
+        <p className="editorial-meta">{story.organization}</p>
+        <h3 id={`${story.id}-title`}>{story.title}</h3>
+        <p>{story.summary}</p>
       </div>
-      <div>
-        <dt>{ui.result}</dt>
-        <dd>{study.result}</dd>
+      <details className="case-disclosure">
+        <summary>
+          <span className="visually-hidden">{story.title} </span>
+          <DisclosureLabel open={story.detailLabel} />
+        </summary>
+        <div className="story-body">
+          {study && (
+            <div>
+              <CaseText study={study} />
+            </div>
+          )}
+          {dog && (
+            <div className="dog-case-copy">
+              {impact?.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+              <p>{dog.description}</p>
+              <ul>
+                {dog.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {figure}
+        </div>
+        <nav className="story-navigation" aria-label={story.title}>
+          {previous && <a href={`#${previous.id}`}>← {previous.title}</a>}
+          <a href="#stories">{labels.stories}</a>
+          {next && <a href={`#${next.id}`}>{next.title} →</a>}
+        </nav>
+      </details>
+    </article>
+  )
+}
+
+function CompanyExperience({
+  experience,
+}: {
+  experience: (typeof experiences)[number]
+}) {
+  const copy = experienceCopy.get(experience.id)
+  const linked = experience.caseStudies.filter(
+    ({ id }) => storyIds.has(id) || id === 'delivery',
+  )
+  const supporting = experience.caseStudies.filter(
+    ({ id }) => !storyIds.has(id),
+  )
+  const scale = experience.metrics.filter(({ scope }) => scope === 'service')
+  return (
+    <article className="editorial-company">
+      <header>
+        <p className="editorial-meta">{experience.period}</p>
+        <h3>
+          <a
+            className="company-link"
+            href={experience.website}
+            aria-label={`${experience.company} ${ui.website}`}
+            {...externalLinkProps}
+          >
+            {experience.company} <Arrow />
+          </a>
+        </h3>
+        <p className="editorial-meta">{experience.role}</p>
+      </header>
+      <div className="company-work">
+        <p className="company-summary">{copy?.summary ?? experience.summary}</p>
+        <ul className="editorial-points">
+          {copy?.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+        {copy && (
+          <p className="editorial-meta company-stack">
+            <span className="visually-hidden">{ui.technologies} </span>
+            {copy.stack.join(' · ')}
+          </p>
+        )}
+        {linked.length > 0 && (
+          <ul className="company-links" aria-label={labels.companyCases}>
+            {linked.map(({ id, title }) => (
+              <li key={id}>
+                <a href={`#${id}`}>
+                  {editorial.cases.find((story) => story.id === id)?.title ??
+                    title}{' '}
+                  →
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <details className="company-disclosure experience-details">
+          <summary>
+            <span className="visually-hidden">{experience.company} </span>
+            <DisclosureLabel open={labels.companyDetails} />
+          </summary>
+          <div className="company-depth">
+            <p>{experience.summary}</p>
+            <dl className="responsibilities" aria-label={ui.roleScope}>
+              {experience.responsibilities.map(({ area, description }) => (
+                <div key={area}>
+                  <dt>{area}</dt>
+                  <dd>{description}</dd>
+                </div>
+              ))}
+            </dl>
+            {scale.length > 0 && (
+              <div className="company-scale">
+                <h4>{labels.companyScale}</h4>
+                <dl>
+                  {scale.map(({ value, label }) => (
+                    <div key={label}>
+                      <dt>{label.replace(/^.+? · /, '')}</dt>
+                      <dd>{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+            {supporting.map((study) => (
+              <section
+                className="company-study"
+                id={study.id}
+                aria-labelledby={`${study.id}-title`}
+                tabIndex={-1}
+                key={study.id}
+              >
+                <h4 id={`${study.id}-title`}>{study.title}</h4>
+                <CaseText study={study} />
+              </section>
+            ))}
+            <h4>{ui.contributions}</h4>
+            <ul className="editorial-points">
+              {experience.highlights.map((highlight) => (
+                <li key={highlight}>{highlight}</li>
+              ))}
+            </ul>
+            <p className="editorial-meta">
+              {ui.technologies} · {experience.skills.join(' · ')}
+            </p>
+          </div>
+        </details>
       </div>
-    </dl>
+    </article>
+  )
+}
+
+function ProjectRow({ project }: { project: (typeof projects)[number] }) {
+  const isDog = project.id === 'celebridog'
+  return (
+    <article className="editorial-project">
+      <figure>
+        <img
+          src={project.image.src}
+          alt={project.image.alt}
+          width={project.image.width}
+          height={project.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div>
+        <h3>{project.title}</h3>
+        <p className="editorial-meta">{project.subtitle}</p>
+        <p>{isDog ? editorial.dogProject : project.description}</p>
+        {project.id === 'cafein' && <p>{editorial.projectRole}</p>}
+        {isDog && (
+          <a className="editorial-text-link" href="#celebridog">
+            {editorial.cases.find(({ id }) => id === 'celebridog')?.title} →
+          </a>
+        )}
+        <details className="project-disclosure">
+          <summary>
+            <span className="visually-hidden">{project.title} </span>
+            <DisclosureLabel open={ui.projectDetails} />
+          </summary>
+          <div className="company-depth">
+            {project.metrics.some(({ scope }) => scope === 'service') && (
+              <h4>{labels.projectScale}</h4>
+            )}
+            <dl className="project-facts">
+              {project.metrics
+                .filter(({ scope }) => !isDog || scope === 'service')
+                .map(({ value, label }) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+            {!isDog && (
+              <ul className="editorial-points">
+                {project.highlights.map((highlight) => (
+                  <li key={highlight}>{highlight}</li>
+                ))}
+              </ul>
+            )}
+            <p className="editorial-meta">
+              {ui.technologies} · {project.skills.join(' · ')}
+            </p>
+          </div>
+        </details>
+        {project.links.map((link) => (
+          <a
+            className="editorial-text-link"
+            key={link.url}
+            href={link.url}
+            {...externalLinkProps}
+          >
+            {language === 'en'
+              ? `${ui.viewOn} ${link.label}`
+              : `${link.label}${ui.viewOn}`}{' '}
+            <Arrow />
+          </a>
+        ))}
+      </div>
+    </article>
   )
 }
 
 export default function PortfolioPage() {
+  const root = useRef<HTMLDivElement>(null)
+  const openHash = useRef<() => void>(undefined)
+
+  useEffect(() => {
+    let frame = 0
+    function revealTarget() {
+      cancelAnimationFrame(frame)
+      const id = window.location.hash.slice(1)
+      const target = id && document.getElementById(id)
+      if (!target || !root.current?.contains(target)) return
+
+      const panel =
+        target.closest('details') ??
+        target.closest('[data-case-anchor]')?.querySelector('details')
+      if (!panel) return
+      for (
+        let details: HTMLDetailsElement | null = panel;
+        details;
+        details = details.parentElement?.closest('details') ?? null
+      ) {
+        details.open = true
+      }
+      frame = requestAnimationFrame(() => {
+        const focusTarget = target.matches('[tabindex]:not([data-case-anchor])')
+          ? target
+          : panel.querySelector('summary')
+        focusTarget?.focus({ preventScroll: true })
+        target.scrollIntoView()
+      })
+    }
+    openHash.current = revealTarget
+    revealTarget()
+    window.addEventListener('hashchange', revealTarget)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('hashchange', revealTarget)
+    }
+  }, [])
+
+  function reopenTarget(event: MouseEvent<HTMLDivElement>) {
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return
+    if (!(event.target instanceof Element)) return
+    const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
+    if (anchor && anchor.hash === window.location.hash) openHash.current?.()
+  }
+
+  const current = experiences.find(({ id }) => id === 'simpatico')
   return (
-    <>
-      <section className="hero portfolio-hero" id="top">
-        <div className="hero-copy casebook-intro">
-          <h1>
-            Portfolio
-            <span aria-hidden="true">.</span>
-          </h1>
-          <div className="portfolio-overview">
-            <p className="portfolio-person">
-              <strong>{content.profile.name}</strong> {content.profile.role}
-            </p>
-            <p className="hero-intro">{content.profile.intro}</p>
-            <div className="hero-links" aria-label={ui.contactLinks}>
-              <a href={`mailto:${content.profile.email}`}>
+    <div className="portfolio-editorial" ref={root} onClick={reopenTarget}>
+      <section
+        className="editorial-profile"
+        id="top"
+        aria-labelledby="portfolio-name"
+      >
+        <div className="editorial-frame">
+          <div className="editorial-intro">
+            <div>
+              <h1 id="portfolio-name" lang="en">
+                {profile.name}
+              </h1>
+              <p className="editorial-role">{profile.role}</p>
+            </div>
+            <div className="editorial-bio">
+              <p>{profile.intro}</p>
+              {current && (
+                <a className="current-work" href="#experience">
+                  <span>{labels.current}</span>
+                  <strong>{current.company}</strong>
+                  <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
+          </div>
+          <div className="editorial-utility">
+            <PortfolioNav />
+            <div className="editorial-contact" aria-label={ui.contactLinks}>
+              <a href={`mailto:${profile.email}`}>
                 <LinkIcon label="Email" /> Email <Arrow />
               </a>
-              {content.profile.links.map((link) => (
+              {profile.links.map((link) => (
                 <a key={link.url} href={link.url} {...externalLinkProps}>
                   <LinkIcon label={link.label} /> {link.label} <Arrow />
                 </a>
@@ -156,338 +462,90 @@ export default function PortfolioPage() {
         </div>
       </section>
 
-      <section className="section casebook" aria-labelledby="impact-title">
-        <div className="casebook-index" id="stories" tabIndex={-1}>
-          <div>
-            <h2 id="impact-title">{selectedHeading}</h2>
-            <p>
-              {currentRole.company} · {currentRole.period}
-            </p>
-            <PortfolioNav />
-          </div>
-          <nav aria-labelledby="impact-title">
-            <ol>
-              {stories.map((story, index) => (
-                <li key={story.id}>
-                  <a href={`#${story.id}`}>
-                    <span aria-hidden="true">0{index + 1}</span>
-                    <strong>{story.name}</strong>
-                    <span>{story.proof}</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </div>
-        <div className="engineering-stories">
-          {stories.map((story, index) => (
-            <article
-              className={`engineering-story story-${story.id}`}
-              key={story.id}
-              id={story.id}
-              tabIndex={-1}
-              aria-labelledby={`${story.id}-title`}
-            >
-              <header className="story-heading">
-                <p className="eyebrow">
-                  0{index + 1} / {story.proof}
-                </p>
-                <h3 id={`${story.id}-title`}>{story.name}</h3>
-                <p>{story.study?.title ?? story.impact?.title}</p>
-              </header>
-              <div className="story-body">
-                {story.study && <CaseText study={story.study} />}
-                {story.id === 'celebridog' && (
-                  <>
-                    <div className="story-dog-copy">
-                      <dl className="story-dog-metrics">
-                        {dog.metrics.slice(1).map(({ value, label }) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>{value}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      {dogImpact.paragraphs.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
-                    <figure className="story-photo">
-                      <img
-                        src={dog.image.src}
-                        alt={
-                          english
-                            ? 'Celebridog promotional composition showing short-video screens'
-                            : '숏폼 영상 화면이 포함된 Celebridog 공개 홍보 이미지'
-                        }
-                        width={dog.image.width}
-                        height={dog.image.height}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                      <figcaption>
-                        {english
-                          ? 'Public product promotional image'
-                          : '공개 제품 홍보 이미지'}
-                      </figcaption>
-                    </figure>
-                  </>
-                )}
-                {story.id === 'seoul-exchange' && (
-                  <MemoryFigure
-                    caption={
-                      english
-                        ? 'Same Android device, home screen after login. The rebuild was unreleased during my tenure.'
-                        : '동일 Android 기기의 로그인 후 홈 화면을 비교했습니다. 재직 중 리빌드는 미출시였습니다.'
-                    }
-                  />
-                )}
-                {story.id === 'booking' && <BookingFigure />}
-                {story.id === 'quality' && <QualityFigure />}
-                {story.id === 'fav' && <KioskFigure />}
-              </div>
-              {story.impact && story.id !== 'celebridog' && (
-                <details className="story-summary">
-                  <summary>{story.impact.title}</summary>
-                  {story.impact.paragraphs.map((paragraph) => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                </details>
-              )}
-              <nav className="story-navigation" aria-label={story.name}>
-                {stories[index - 1] && (
-                  <a href={`#${stories[index - 1].id}`}>
-                    ← {stories[index - 1].name}
-                  </a>
-                )}
-                <a href="#stories">
-                  {english ? 'Back to the index' : '사례 목차'}
-                </a>
-                {stories[index + 1] && (
-                  <a href={`#${stories[index + 1].id}`}>
-                    {stories[index + 1].name} →
-                  </a>
-                )}
-              </nav>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section" id="experience" tabIndex={-1}>
-        <div className="section-heading">
-          <p className="eyebrow">02 · EXPERIENCE</p>
-          <h2>{ui.experienceHeading}</h2>
-        </div>
-        <div className="timeline">
-          <section className="story-summary experience-overview">
-            <h3>{centerImpact.title}</h3>
-            <p>{content.profile.headline.replace('\n', ' ')}</p>
-            {centerImpact.paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </section>
-          {content.experiences.map((experience, index) => (
-            <article className="experience" key={experience.company}>
-              <div className="experience-index" aria-hidden="true">
-                {String(index + 1).padStart(2, '0')}
-              </div>
-              <div className="experience-main">
-                <div className="experience-title">
-                  <div>
-                    <h3>
-                      <a
-                        className="company-link"
-                        href={experience.website}
-                        aria-label={`${experience.company} ${ui.website}`}
-                        {...externalLinkProps}
-                      >
-                        {experience.company} <Arrow />
-                      </a>
-                    </h3>
-                    <p>{experience.role}</p>
-                  </div>
-                  <time>{experience.period}</time>
-                </div>
-                <p className="summary">{experience.summary}</p>
-                <dl className="responsibilities" aria-label={ui.roleScope}>
-                  {experience.responsibilities.map((responsibility) => (
-                    <div key={responsibility.area}>
-                      <dt>{responsibility.area}</dt>
-                      <dd>{responsibility.description}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="inline-metrics">
-                  {experience.metrics.map((metric) => (
-                    <span key={metric.label}>
-                      <strong>{metric.value}</strong> {metric.label}
-                    </span>
-                  ))}
-                </div>
-                <div className="experience-details">
-                  <div className="case-studies">
-                    {experience.caseStudies.map((caseStudy) => {
-                      const selected = stories.find(
-                        (story) => story.study === caseStudy,
-                      )
-                      if (selected)
-                        return (
-                          <article className="case-study" key={caseStudy.title}>
-                            <h4>
-                              <a href={`#${selected.id}`}>
-                                {caseStudy.title} →
-                              </a>
-                            </h4>
-                          </article>
-                        )
-                      return (
-                        <article className="case-study" key={caseStudy.title}>
-                          <h4>{caseStudy.title}</h4>
-                          <div className="case-copy">
-                            <p className="case-context">{caseStudy.problem}</p>
-                            {'analysis' in caseStudy && (
-                              <p className="case-analysis">
-                                {caseStudy.analysis}
-                              </p>
-                            )}
-                            <p>{caseStudy.action}</p>
-                            <p className="case-result">{caseStudy.result}</p>
-                          </div>
-                          {'flow' in caseStudy && caseStudy.flow && (
-                            <div
-                              className="case-flow"
-                              aria-label={`${caseStudy.title} ${ui.flow}`}
-                            >
-                              {caseStudy.flow.map((flow) => (
-                                <section key={flow.label}>
-                                  <h5>{flow.label}</h5>
-                                  <ol>
-                                    {flow.steps.map((step) => (
-                                      <li key={step}>{step}</li>
-                                    ))}
-                                  </ol>
-                                </section>
-                              ))}
-                            </div>
-                          )}
-                        </article>
-                      )
-                    })}
-                  </div>
-                  <h4 className="contribution-title">{ui.contributions}</h4>
-                  <ul className="contributions">
-                    {experience.highlights.map((highlight) => (
-                      <li key={highlight}>{highlight}</li>
-                    ))}
-                  </ul>
-                  <ul
-                    className="tags"
-                    aria-label={`${experience.company} ${ui.technologies}`}
-                  >
-                    {experience.skills.map((skill) => (
-                      <li key={skill}>{skill}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section className="section projects-section" id="projects" tabIndex={-1}>
-        <div className="section-heading">
-          <p className="eyebrow">03 · SELECTED PROJECTS</p>
-          <h2>{ui.projectsHeading}</h2>
-        </div>
-        <div className="projects">
-          {content.projects.map((project, index) => (
-            <article className="project" key={project.title}>
-              <div className="project-visual">
-                <span className="project-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
+      <section
+        className="editorial-frame editorial-impacts"
+        aria-labelledby="impact-title"
+      >
+        <h2 id="impact-title">{labels.impact}</h2>
+        <ul>
+          {editorial.impacts.map(({ id, value, context }) => (
+            <li key={id}>
+              <a href={`#${id}`}>
+                <strong>{value}</strong>
+                <span>{context}</span>
+                <span className="impact-arrow" aria-hidden="true">
+                  ↘
                 </span>
-                <img
-                  src={project.image.src}
-                  alt={project.image.alt}
-                  width={project.image.width}
-                  height={project.image.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="project-copy">
-                <p className="project-subtitle">{project.subtitle}</p>
-                <h3>{project.title}</h3>
-                <p className="summary">{project.description}</p>
-                <div className="inline-metrics">
-                  {project.metrics.map((metric) => (
-                    <span key={metric.label}>
-                      <strong>{metric.value}</strong> {metric.label}
-                    </span>
-                  ))}
-                </div>
-                <details className="disclosure">
-                  <summary>
-                    <span>{ui.projectDetails}</span>
-                    <span className="disclosure-action" aria-hidden="true" />
-                  </summary>
-                  <div className="disclosure-content">
-                    <ul>
-                      {project.highlights.map((highlight) => (
-                        <li key={highlight}>{highlight}</li>
-                      ))}
-                    </ul>
-                    <ul
-                      className="tags"
-                      aria-label={`${project.title} ${ui.technologies}`}
-                    >
-                      {project.skills.map((skill) => (
-                        <li key={skill}>{skill}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </details>
-                {project.links.map((link) => (
-                  <a
-                    className="project-link"
-                    key={link.url}
-                    href={link.url}
-                    {...externalLinkProps}
-                  >
-                    {language === 'en'
-                      ? `${ui.viewOn} ${link.label}`
-                      : `${link.label}${ui.viewOn}`}{' '}
-                    <Arrow />
-                  </a>
-                ))}
-              </div>
-            </article>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section
+        className="editorial-section editorial-frame"
+        id="experience"
+        tabIndex={-1}
+        aria-labelledby="experience-title"
+      >
+        <h2 id="experience-title">{ui.experienceHeading}</h2>
+        <div className="editorial-companies">
+          {experiences.map((experience) => (
+            <CompanyExperience key={experience.id} experience={experience} />
           ))}
         </div>
       </section>
 
-      <section className="section skills-section" id="skills" tabIndex={-1}>
-        <div className="section-heading">
-          <p className="eyebrow">04 · SKILLS</p>
-          <h2>{ui.skillsHeading}</h2>
-        </div>
-        <div className="skill-grid">
+      <section
+        className="editorial-section editorial-frame"
+        id="stories"
+        tabIndex={-1}
+        aria-labelledby="stories-title"
+      >
+        <h2 id="stories-title">{labels.selected}</h2>
+        {editorial.cases.map((story, index) => (
+          <div key={story.id} className="editorial-story-row">
+            {story.id === 'seoul-exchange' && (
+              <h3 className="related-heading">{labels.related}</h3>
+            )}
+            <StoryRow
+              story={story}
+              previous={editorial.cases[index - 1]}
+              next={editorial.cases[index + 1]}
+            />
+          </div>
+        ))}
+      </section>
+
+      <section
+        className="editorial-section editorial-frame"
+        id="projects"
+        tabIndex={-1}
+        aria-labelledby="projects-title"
+      >
+        <h2 id="projects-title">{labels.projects}</h2>
+        {projects.map((project) => (
+          <ProjectRow key={project.id} project={project} />
+        ))}
+      </section>
+
+      <section
+        className="editorial-section editorial-frame"
+        id="skills"
+        tabIndex={-1}
+        aria-labelledby="skills-title"
+      >
+        <h2 id="skills-title">{labels.skills}</h2>
+        <div className="editorial-skills">
           {content.skillGroups.map((group) => (
             <article key={group.title}>
-              <p>{group.description}</p>
               <h3>{group.title}</h3>
-              <ul>
-                {group.items.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              <p>{group.description}</p>
+              <p className="editorial-meta">{group.items.join(' · ')}</p>
             </article>
           ))}
         </div>
       </section>
-    </>
+    </div>
   )
 }

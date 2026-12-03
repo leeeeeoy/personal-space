@@ -101,81 +101,72 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         '/src/components/SiteChrome.tsx',
       )
       const portfolio = renderToStaticMarkup(createElement(PortfolioPage))
-      const experienceSection = portfolio
-        .split('<div class="timeline">')[1]
-        ?.split('<section class="section projects-section"')[0]
-      assert.ok(experienceSection)
-      assert.doesNotMatch(experienceSection, /<details|<summary|data-reveal/)
-      assert.equal(
-        (experienceSection.match(/class="experience-details"/g) ?? []).length,
-        translations[language].experiences.length,
+      assert.match(portfolio, /<h1[^>]*>Yoel Jang<\/h1>/)
+      assert.ok(
+        portfolio.indexOf('id="experience"') <
+          portfolio.indexOf('id="stories"'),
       )
-      const selected = portfolio
-        .split('class="engineering-stories"')[1]
-        ?.split('<section class="section" id="experience"')[0]
-      assert.ok(selected)
-      assert.equal((selected.match(/<article /g) ?? []).length, 5)
-      for (const impact of translations[language].featuredImpacts) {
-        for (const paragraph of impact.paragraphs) {
-          assert.ok(
-            portfolio.includes(
-              renderToStaticMarkup(createElement('p', null, paragraph)),
-            ),
-            impact.title,
-          )
-        }
-      }
-      for (const experience of translations[language].experiences) {
+      assert.match(portfolio, /<details[^>]*class="case-disclosure"/)
+      const localContent = translations[language]
+      const experienceSection = portfolio.slice(
+        portfolio.indexOf('id="experience"'),
+        portfolio.indexOf('id="stories"'),
+      )
+      const storySection = portfolio.slice(
+        portfolio.indexOf('id="stories"'),
+        portfolio.indexOf('id="projects"'),
+      )
+      assert.equal((experienceSection.match(/<details /g) ?? []).length, 3)
+      assert.deepEqual(
+        [...storySection.matchAll(/id="([^"]+)" data-case-anchor/g)].map(
+          ([, id]) => id,
+        ),
+        ['booking', 'celebridog', 'quality', 'seoul-exchange', 'fav'],
+      )
+      assert.equal(
+        (storySection.match(/<details class="case-disclosure">/g) ?? []).length,
+        5,
+      )
+      assert.doesNotMatch(storySection, /<details[^>]*open/)
+      for (const experience of localContent.experiences) {
+        assert.ok(experienceSection.includes(experience.company))
         for (const study of experience.caseStudies) {
-          const moved = [
-            ...selected.matchAll(
-              /<article class="engineering-story[^>]*id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g,
-            ),
-          ].find(([, , story]) =>
-            story.includes(
-              renderToStaticMarkup(createElement('p', null, study.title)),
-            ),
+          const isCase = localContent.editorial.cases.some(
+            ({ id }) => id === study.id,
           )
-          if (moved) {
-            const [, id, story] = moved
-            assert.ok(experienceSection.includes(`href="#${id}"`), study.title)
-            for (const field of ['problem', 'analysis', 'action', 'result']) {
-              if (!study[field]) continue
-              assert.ok(
-                story.includes(
-                  renderToStaticMarkup(createElement('dd', null, study[field])),
-                ),
-                study.title,
-              )
-            }
-            continue
-          }
-          const section = experienceSection
-            .split(`<h4>${study.title}</h4>`)[1]
-            ?.split('</article>')[0]
-          assert.ok(section, study.title)
-          assert.equal(
-            section.includes('class="case-analysis"'),
-            Boolean(study.analysis),
-          )
-          for (const [field, className] of [
-            ['problem', 'case-context'],
-            ['analysis', 'case-analysis'],
-            ['action', undefined],
-            ['result', 'case-result'],
-          ]) {
-            if (!study[field]) continue
+          const owningSection = isCase ? storySection : experienceSection
+          assert.ok(owningSection.includes(`id="${study.id}"`), study.title)
+          if (isCase)
             assert.ok(
-              section.includes(
-                renderToStaticMarkup(
-                  createElement('p', { className }, study[field]),
-                ),
-              ),
+              experienceSection.includes(`href="#${study.id}"`),
               study.title,
+            )
+          for (const field of ['problem', 'analysis', 'action', 'result']) {
+            if (!study[field]) continue
+            const proof = renderToStaticMarkup(
+              createElement('dd', null, study[field]),
+            )
+            assert.ok(owningSection.includes(proof), study.title)
+            assert.equal(
+              portfolio.split(proof).length,
+              2,
+              `Duplicate case field: ${study.title}`,
             )
           }
         }
       }
+      for (const { id, summary } of localContent.editorial.cases) {
+        assert.ok(
+          storySection.includes(
+            renderToStaticMarkup(createElement('p', null, summary)),
+          ),
+          id,
+        )
+      }
+      assert.equal(
+        (portfolio.match(/<img[^>]+celebridog[^>]+>/gi) ?? []).length,
+        1,
+      )
       const notes = renderToStaticMarkup(createElement(NotesPage))
       const missingNote = renderToStaticMarkup(
         createElement(NotesPage, { slug: 'missing' }),
@@ -192,7 +183,9 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       )
       assert.ok(
         portfolio.includes(
-          translations[language].experiences[1].caseStudies[0].title,
+          translations[language].editorial.cases.find(
+            ({ id }) => id === 'seoul-exchange',
+          ).title,
         ),
       )
       assert.ok(notes.includes(translations[language].ui.notesEmpty))
@@ -240,7 +233,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       localStorage.getItem = () => null
       const routes = [
         ['/', translations[language].ui.homeHeading, 'home'],
-        ['/portfolio/', 'Portfolio', 'portfolio'],
+        ['/portfolio/', translations[language].profile.name, 'portfolio'],
         ['/lab/', translations[language].ui.navLab, 'lab'],
         ['/writing/', translations[language].ui.navWriting, 'writing'],
         ['/notes/', translations[language].ui.notesHeading, 'lab'],
@@ -330,11 +323,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
             }
           }
         } else {
-          assert.doesNotMatch(
-            rendered,
-            /class="timeline"|class="engineering-stories"|class="projects"/,
-            path,
-          )
+          assert.doesNotMatch(rendered, /class="portfolio-editorial"/, path)
         }
         if (path === '/lab/' || path === '/writing/') {
           assert.ok(
