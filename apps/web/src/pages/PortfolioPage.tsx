@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useRef, type MouseEventHandler } from 'react'
 import {
   Arrow,
   PortfolioNav,
@@ -120,11 +120,13 @@ function StoryRow({
   story,
   previous,
   next,
-}: {
+  onHashClick,
+}: Readonly<{
   story: Story
   previous?: Story
   next?: Story
-}) {
+  onHashClick: MouseEventHandler<HTMLAnchorElement>
+}>) {
   const study = studies.find(({ id }) => id === story.id)
   const dog =
     story.id === 'celebridog'
@@ -172,9 +174,17 @@ function StoryRow({
           {figure}
         </div>
         <nav className="story-navigation" aria-label={story.title}>
-          {previous && <a href={`#${previous.id}`}>← {previous.title}</a>}
+          {previous && (
+            <a href={`#${previous.id}`} onClick={onHashClick}>
+              ← {previous.title}
+            </a>
+          )}
           <a href="#stories">{labels.stories}</a>
-          {next && <a href={`#${next.id}`}>{next.title} →</a>}
+          {next && (
+            <a href={`#${next.id}`} onClick={onHashClick}>
+              {next.title} →
+            </a>
+          )}
         </nav>
       </details>
     </article>
@@ -183,9 +193,11 @@ function StoryRow({
 
 function CompanyExperience({
   experience,
-}: {
+  onHashClick,
+}: Readonly<{
   experience: (typeof experiences)[number]
-}) {
+  onHashClick: MouseEventHandler<HTMLAnchorElement>
+}>) {
   const copy = experienceCopy.get(experience.id)
   const linked = experience.caseStudies.filter(
     ({ id }) => storyIds.has(id) || id === 'delivery',
@@ -227,7 +239,7 @@ function CompanyExperience({
           <ul className="company-links" aria-label={labels.companyCases}>
             {linked.map(({ id, title }) => (
               <li key={id}>
-                <a href={`#${id}`}>
+                <a href={`#${id}`} onClick={onHashClick}>
                   {editorial.cases.find((story) => story.id === id)?.title ??
                     title}{' '}
                   →
@@ -292,7 +304,13 @@ function CompanyExperience({
   )
 }
 
-function ProjectRow({ project }: { project: (typeof projects)[number] }) {
+function ProjectRow({
+  project,
+  onHashClick,
+}: Readonly<{
+  project: (typeof projects)[number]
+  onHashClick: MouseEventHandler<HTMLAnchorElement>
+}>) {
   const isDog = project.id === 'celebridog'
   return (
     <article className="editorial-project">
@@ -312,7 +330,11 @@ function ProjectRow({ project }: { project: (typeof projects)[number] }) {
         <p>{isDog ? editorial.dogProject : project.description}</p>
         {project.id === 'cafein' && <p>{editorial.projectRole}</p>}
         {isDog && (
-          <a className="editorial-text-link" href="#celebridog">
+          <a
+            className="editorial-text-link"
+            href="#celebridog"
+            onClick={onHashClick}
+          >
             {editorial.cases.find(({ id }) => id === 'celebridog')?.title} →
           </a>
         )}
@@ -405,7 +427,7 @@ export default function PortfolioPage() {
     }
   }, [])
 
-  function reopenTarget(event: MouseEvent<HTMLDivElement>) {
+  const reopenTarget: MouseEventHandler<HTMLAnchorElement> = (event) => {
     if (
       event.defaultPrevented ||
       event.metaKey ||
@@ -414,14 +436,12 @@ export default function PortfolioPage() {
       event.altKey
     )
       return
-    if (!(event.target instanceof Element)) return
-    const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-    if (anchor && anchor.hash === window.location.hash) openHash.current?.()
+    if (event.currentTarget.hash === window.location.hash) openHash.current?.()
   }
 
   const current = experiences.find(({ id }) => id === 'simpatico')
   return (
-    <div className="portfolio-editorial" ref={root} onClick={reopenTarget}>
+    <div className="portfolio-editorial" ref={root}>
       <section
         className="editorial-profile"
         id="top"
@@ -470,7 +490,7 @@ export default function PortfolioPage() {
         <ul>
           {editorial.impacts.map(({ id, value, context }) => (
             <li key={id}>
-              <a href={`#${id}`}>
+              <a href={`#${id}`} onClick={reopenTarget}>
                 <strong>{value}</strong>
                 <span>{context}</span>
                 <span className="impact-arrow" aria-hidden="true">
@@ -491,7 +511,11 @@ export default function PortfolioPage() {
         <h2 id="experience-title">{ui.experienceHeading}</h2>
         <div className="editorial-companies">
           {experiences.map((experience) => (
-            <CompanyExperience key={experience.id} experience={experience} />
+            <CompanyExperience
+              key={experience.id}
+              experience={experience}
+              onHashClick={reopenTarget}
+            />
           ))}
         </div>
       </section>
@@ -512,6 +536,7 @@ export default function PortfolioPage() {
               story={story}
               previous={editorial.cases[index - 1]}
               next={editorial.cases[index + 1]}
+              onHashClick={reopenTarget}
             />
           </div>
         ))}
@@ -525,7 +550,11 @@ export default function PortfolioPage() {
       >
         <h2 id="projects-title">{labels.projects}</h2>
         {projects.map((project) => (
-          <ProjectRow key={project.id} project={project} />
+          <ProjectRow
+            key={project.id}
+            project={project}
+            onHashClick={reopenTarget}
+          />
         ))}
       </section>
 
