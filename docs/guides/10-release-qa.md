@@ -16,17 +16,16 @@ node apps/web/scripts/serve-qa.mjs
 ```sh
 playwright-cli -s=release-qa open http://127.0.0.1:4197 --browser=chrome
 playwright-cli -s=release-qa run-code --filename apps/web/scripts/browser-regression.cjs
-playwright-cli -s=release-qa run-code --filename apps/web/scripts/browser-optical.cjs
 playwright-cli -s=release-qa close
 ```
 
 - **빠른 회귀**는 Web unit·Vite 콘텐츠·URL·동의 검사와 API 로컬 D1 검사를 포함한다.
-- **브라우저 회귀**는 기본 경로, 동의 Cookie, 키보드, 언어와 320px/200% 글자 확대를 확인한다. Optical 검사는 실패 대체 화면과 입력·가시성·가역 스크롤·컨텍스트 복구를 별도로 확인한다.
-- **확장 QA**는 `browser-optical.cjs` 실행 전에 해당 CLI 세션을 `/?stress=1`로 열어 100번의 탐색, 50번의 테마 변경, 4번의 컨텍스트 손실·복구를 실행한다. Performance trace·시각 캡처·axe 결과는 출시 후보별 증거로 저장소 밖에 남긴다. 자동 비교는 동일 브라우저·화면·캐시 조건에서 반복하며 초기 렌더링과 상호작용을 나눠 기록한다.
+- **브라우저 회귀**는 기본 경로, 동의 Cookie, 키보드, 언어와 320px/200% 글자 확대를 확인한다. Home 조형은 대체 화면, 입력·가시성·가역 스크롤·컨텍스트 복구를 별도로 확인한다.
+- **V11 비교 QA**의 `browser-optical.cjs`는 출시 기준 빌드에서 실행한다. 해당 세션을 `/?stress=1`로 열면 100번의 탐색, 50번의 테마 변경, 4번의 컨텍스트 손실·복구를 실행한다. Performance trace·시각 캡처·axe 결과는 출시 후보별 증거로 저장소 밖에 남긴다. 자동 비교는 동일 브라우저·화면·캐시 조건에서 반복하며 초기 렌더링과 상호작용을 나눠 기록한다.
 
 ## 시각 효과 비용
 
-Cold-cache 기준은 공통 JS gzip 100 kB, CSS gzip 10 kB, Home Optical 지연 청크 합계 gzip 5 kB, Home 초기 폰트와 현재 테마 포스터의 자산 크기 합계 100 kB입니다. Desktop·Tablet Canvas는 약 505k, Mobile은 약 235k 픽셀을 기준으로 확인합니다. 정착과 화면 밖 상태에서는 추가 제출 0회가 기준입니다. Home 외 경로에서 조형 청크 요청이 발생하는지도 확인합니다.
+Cold-cache 기준은 공통 JS gzip 100 kB, CSS gzip 10 kB, Home 조형 지연 청크 합계 gzip 5 kB, Home 초기 폰트와 현재 테마 포스터의 자산 크기 합계 100 kB입니다. Fluid Sculpture는 장면 폭 460px 미만에서 약 185k, 그 밖에서는 약 410k 픽셀을 상한으로 둡니다. 정착과 화면 밖 상태에서는 추가 제출 0회가 기준입니다. Home 외 경로에서 조형 청크 요청이 발생하는지도 확인합니다.
 
 같은 장치·뷰포트에서 이전 앱, 정적 포스터, WebGL, 전체 장면을 비교합니다. 초과가 있다면 추가 비용과 화면 영향을 기록하고 릴리스 판단에 포함합니다. 제출 간격은 브라우저가 GL 명령을 호출한 간격입니다. 실제 화면 주사율과 GPU 처리 시간은 실기기에서 확인합니다.
 
