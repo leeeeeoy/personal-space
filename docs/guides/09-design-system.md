@@ -6,7 +6,7 @@
 
 | 페이지 | 읽기 순서와 표현 | 모션의 역할 |
 | --- | --- | --- |
-| Home · Impression-first | 이름과 직무, 개인 공간 소개와 Portfolio 링크를 먼저 읽습니다. Split Aperture와 색인으로 첫인상을 만듭니다. | 조형의 입력 피드백과 GL→SVG 연결을 유지합니다. 핵심 링크는 조형 없이도 사용합니다. |
+| Home · Impression-first | 이름과 직무, 개인 공간 소개와 Portfolio 링크를 먼저 읽습니다. 연속 곡면 조형과 색인으로 첫인상을 만듭니다. | 포인터에 조형이 반응하고 문서와 함께 스크롤합니다. 핵심 링크는 조형 없이도 사용합니다. |
 | Portfolio · Communication-first | 역할·성과·경력을 먼저 보여주고 사례 원문과 도식은 펼쳐 읽습니다. 검증 조건은 펼치기 전에도 확인할 수 있습니다. | 링크, 포커스, 네이티브 펼침과 도식의 상태 변화에 사용합니다. 읽기 시작을 지연시키지 않습니다. |
 | Lab · Exploration-first | 질문·가설·과정·결과·한계를 공개한 순서대로 탐색합니다. 공개 자료가 없을 때는 실제 빈 상태를 보여줍니다. | 실행 가능한 실험이 콘텐츠일 때 사용합니다. 공통 지면과 글 본문은 정적으로 읽습니다. |
 | Writing · Reading-first | 차분한 제목과 읽기 폭에 맞춘 문단, 인용, 링크, 코드·표를 제공합니다. | 공통 탐색과 조작 피드백을 사용합니다. 본문을 스크롤이나 포인터 입력에 맞춰 늦게 표시하지 않습니다. |
@@ -20,17 +20,14 @@
 - Home과 주요 제목은 Archivo Variable 라틴 서브셋을 사용합니다. 사용 범위는 굵기 500–800, 폭 82–100입니다. 한글은 한국어 시스템 글꼴로 표시합니다. Editorial Light의 읽기 지면은 Instrument Serif와 시스템 serif를 사용합니다. 코드와 날짜는 시스템 mono를 사용합니다. [Archivo OFL](../../apps/web/public/fonts/archivo-OFL.txt)과 [Instrument Serif OFL](../../apps/web/public/fonts/instrument-OFL.txt)을 자산 옆에 둡니다. 글꼴을 바꾸면 출처·버전·서브셋 범위를 기록하고 차단 상태에서 제목 줄바꿈과 Portfolio 링크 위치를 확인합니다.
 - [SiteChrome](../../apps/web/src/components/SiteChrome.tsx)는 불투명 sticky 헤더, 일반 링크, 현재 위치, 언어·테마, 기존 푸터와 인프라 설명을 제공합니다. 기본 높이는 68px이며 370px 미만에서는 탐색과 설정을 두 줄로 배치합니다. `?lang=en`, 기존 보관 키와 앵커를 보존합니다. 동의 배너는 모든 화면 폭에서 본문 앞의 문서 흐름에 들어갑니다. 푸터에서 다시 열면 포커스가 이동하고 다이얼로그와 동의 설정을 닫을 때 원래 버튼으로 돌아옵니다. 동의와 집계 동작은 [기존 품질·안전 계약](06-quality-and-safety.md)을 따릅니다.
 
-## Home과 Optical
+## Home과 Fluid Sculpture
 
-[HomePage](../../apps/web/src/pages/HomePage.tsx)는 이름, 역할, 소개, Portfolio 링크 순서로 시작합니다. 모바일에서 이 콘텐츠가 조형보다 앞에 놓입니다. [HomeIndex](../../apps/web/src/pages/HomeIndex.tsx)는 Portfolio의 층 단면, Lab의 실험 곡선, Writing의 문장선을 표시합니다. 데스크톱에서는 hover와 focus가 같은 도면을 선택하며 모바일에는 각 행의 도면이 있습니다. 행과 장면 건너뛰기는 일반 링크입니다.
+[HomePage](../../apps/web/src/pages/HomePage.tsx)에서 이름, 역할, 소개, Portfolio 링크가 즉시 보입니다. 모바일에서는 전부 조형 앞에 둡니다. [HomeIndex](../../apps/web/src/pages/HomeIndex.tsx)는 Portfolio, Lab, Writing의 설명과 링크를 제공합니다. 조형이 문서 흐름으로 화면을 떠난 뒤 같은 배경색의 색인이 이어집니다. 스크롤 고정 구간과 GL→SVG 연결은 종료했습니다.
 
-### Sculptural Continuity
-
-- [OpticalStage](../../apps/web/src/pages/optical/OpticalStage.tsx)는 V10.1에서 승인한 900px 폭 WebP를 우선 표시합니다. Dark는 Black Chrome, Light는 Brushed Aluminium입니다. Home의 장면 모듈이 연결된 후 포스터가 보일 때 180ms 지연과 디코드를 거쳐 GPU 모듈을 요청합니다.
-- [opticalMotion](../../apps/web/src/pages/optical/opticalMotion.ts)에서 네이티브 스크롤 진행을 변형 → 도킹 → 도면 전달로 계산합니다. GL과 SVG가 동일한 세 기준선 좌표를 공유하며 전송 구간에서 겹칩니다. 브라우저는 스크롤과 앵커 탐색을 처리합니다. 되감기·스크롤 복원에서 같은 진행도와 도면을 구성합니다.
-- [opticalScene](../../apps/web/src/pages/optical/opticalScene.ts)의 요청 기반 rAF 하나가 DOM CSS 값, GL 제출, SVG 좌표를 갱신합니다. 포인터는 국소 변형과 광원을 바꾸고 짧은 탭은 압력을 주었다가 돌려줍니다. 기존 스프링으로 입력을 감쇠하며 테마는 셰이더 재질을 보간합니다. 플레이트·레이아웃은 크기 변화에서 다시 읽고 프레임마다 React 상태를 갱신하지 않습니다.
-- [opticalRenderer](../../apps/web/src/pages/optical/opticalRenderer.ts)는 13,080 삼각형의 메시 한 개, 프로그램 1개, 버퍼 2개를 사용합니다. 제출은 프레임당 1회입니다. Desktop·Tablet 약 505k, Mobile 약 235k 픽셀 및 DPR 1.45/1.6 상한을 적용합니다. 화면 밖·비활성·BFCache에서는 제출을 멈춥니다. 초기화·로드 실패와 context loss는 포스터로 복귀합니다. context가 복원되면 새 자원을 구성하고 일반 이탈에서는 자원을 정리합니다.
-- Reduced motion에서는 sticky, GL, 도면 보간을 해제하고 포스터와 정적 색인을 표시합니다. 낮은 뷰포트와 큰 글자에서는 조형이 문서 흐름으로 돌아옵니다. 핵심 텍스트와 링크는 조형 로딩과 독립적으로 렌더링합니다.
+- [OrganicStage](../../apps/web/src/pages/organic/OrganicStage.tsx)가 실제 조형과 동일한 시점·재질의 테마별 WebP를 표시합니다. 장면 코드는 Home에서만 요청합니다. GPU 모듈은 장면이 보이고 Reduced motion이 꺼진 상태에서 포스터 디코드를 기다린 뒤 요청합니다.
+- [stage](../../apps/web/src/pages/organic/stage.ts)는 포인터, 현재 문서 스크롤, 테마를 조형에 전달합니다. 포인터에는 시간 기반 임계 감쇠를 적용합니다. 스크롤은 현재 위치에서 곡면의 깊이와 방향을 결정합니다. 반대 방향으로 돌아가면 이전 스크롤 위치의 형태를 복원합니다. 터치는 네이티브 스크롤을 사용합니다.
+- [sculpture](../../apps/web/src/pages/organic/sculpture.ts)는 끊김 없는 단면 메시 1개, 9,248 삼각형과 프레임당 1회 draw를 사용합니다. 조명은 셰이더에서 근사합니다. [motion](../../apps/web/src/pages/organic/motion.ts)은 Canvas 픽셀 수를 지면에 맞춰 약 410k 또는 185k로 제한합니다. 정지하고 보이지 않거나 페이지가 일시 중단됐을 때 제출을 멈춥니다.
+- WebGL을 사용할 수 없거나 컨텍스트를 잃으면 포스터로 복귀합니다. 컨텍스트가 복원되면 보이는 상태에서 다시 그립니다. Reduced motion은 포스터와 같은 DOM 콘텐츠를 표시합니다. V11 광학 코드와 해당 전용 QA는 비교 기준으로 보존합니다.
 
 ### 경로 전환
 

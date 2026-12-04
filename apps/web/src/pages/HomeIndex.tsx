@@ -47,16 +47,6 @@ export default function HomeIndex() {
             </li>
           ))}
         </ul>
-        <div className="home-index-plate" aria-hidden="true">
-          <svg
-            className="home-index-still"
-            viewBox="0 0 520 360"
-            preserveAspectRatio="none"
-            focusable="false"
-          >
-            <path d="M27 229 126 150Q163 118 192 133L318 205Q348 222 380 193L478 119M27 274 126 195Q163 163 192 178L318 250Q348 267 380 238L478 164M27 319 126 240Q163 208 192 223L318 295Q348 312 380 283L478 209" />
-          </svg>
-        </div>
       </div>
     </section>
   )

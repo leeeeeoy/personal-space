@@ -168,11 +168,11 @@ async function browserRegression(initialPage) {
       }
     }
     await go('/?lang=en')
-    await page.locator('.optical-stage').waitFor()
+    await page.locator('.organic-stage').waitFor()
     assert(
-      (await page.locator('.optical-stage').getAttribute('data-painted')) ===
+      (await page.locator('.organic-stage').getAttribute('data-painted')) ===
         null,
-      'Reduced motion drew the optical canvas',
+      'Reduced motion drew the sculpture canvas',
     )
     assert(
       await page.locator('.home-cta').isVisible(),
@@ -183,9 +183,9 @@ async function browserRegression(initialPage) {
         () =>
           performance
             .getEntriesByType('resource')
-            .filter(({ name }) => name.includes('opticalRenderer')).length,
+            .filter(({ name }) => name.includes('sculpture-')).length,
       )) === 0,
-      'Reduced motion requested optical chunk',
+      'Reduced motion requested sculpture chunk',
     )
     assert(errorMessages.length === 0, errorMessages.join('\n'))
     return {
