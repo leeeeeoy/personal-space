@@ -135,10 +135,11 @@ export function SiteHeader({
 export function PortfolioNav() {
   return (
     <nav className="portfolio-nav" aria-label={ui.portfolioNavigation}>
+      <a href="#stories">{content.editorial.labels.selected}</a>
       <a href="#experience">{ui.experienceNav}</a>
-      <a href="#stories">{content.editorial.labels.stories}</a>
       <a href="#projects">{ui.projectsNav}</a>
       <a href="#skills">{ui.skillsNav}</a>
+      <a href="#contact">{content.editorial.labels.contact}</a>
     </nav>
   )
 }
@@ -156,15 +157,13 @@ export function SiteFooter({
   const architectureTrigger = useRef<HTMLButtonElement>(null)
 
   return (
-    <footer>
+    <footer id={page === 'portfolio' ? 'contact' : undefined}>
       <div className="footer-intro">
-        <p className="eyebrow">
-          {page === 'portfolio'
-            ? "LET'S BUILD SOMETHING USEFUL"
-            : 'PERSONAL SPACE'}
-        </p>
+        {page !== 'portfolio' && <p className="eyebrow">PERSONAL SPACE</p>}
         <h2>
-          {page === 'portfolio' ? ui.footerHeading : ui.siteFooterHeading}
+          {page === 'portfolio'
+            ? content.editorial.labels.contact
+            : ui.siteFooterHeading}
         </h2>
         <button
           ref={architectureTrigger}
@@ -185,7 +184,11 @@ export function SiteFooter({
       <div className="footer-meta">
         <address className="footer-contact">
           <strong>{content.profile.name}</strong>
-          <span>{content.profile.role}</span>
+          <span>
+            {page === 'portfolio'
+              ? content.editorial.role
+              : content.profile.role}
+          </span>
           <a href={`mailto:${content.profile.email}`}>
             {content.profile.email}
           </a>

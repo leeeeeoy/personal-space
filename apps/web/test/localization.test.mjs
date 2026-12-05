@@ -30,18 +30,13 @@ test('both languages keep the same content structure, facts, and public links', 
   }
   compare(translations.ko, translations.en)
   assert.equal(translations.en.experiences[0].company, 'Simpatico Project')
-  assert.ok(
-    translations.en.featuredImpacts
-      .slice(0, 2)
-      .every(({ organization }) => organization === 'Simpatico Project'),
-  )
   assert.doesNotMatch(
     JSON.stringify(translations),
     /01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,
   )
   assert.match(
-    translations.en.experiences[1].caseStudies[0].result,
-    /did not reach production during my tenure/,
+    translations.en.experiences[1].caseStudies[0].summary,
+    /pre-release Flutter rebuild/,
   )
 })
 
@@ -102,69 +97,72 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       )
       const portfolio = renderToStaticMarkup(createElement(PortfolioPage))
       assert.match(portfolio, /<h1[^>]*>Yoel Jang<\/h1>/)
-      assert.ok(
-        portfolio.indexOf('id="experience"') <
-          portfolio.indexOf('id="stories"'),
-      )
-      assert.match(portfolio, /<details[^>]*class="case-disclosure"/)
       const localContent = translations[language]
-      const experienceSection = portfolio.slice(
-        portfolio.indexOf('id="experience"'),
-        portfolio.indexOf('id="stories"'),
-      )
+      const startOf = (id) => portfolio.indexOf(`id="${id}"`)
       const storySection = portfolio.slice(
-        portfolio.indexOf('id="stories"'),
-        portfolio.indexOf('id="projects"'),
+        startOf('stories'),
+        startOf('experience'),
       )
-      assert.equal((experienceSection.match(/<details /g) ?? []).length, 3)
+      const experienceSection = portfolio.slice(
+        startOf('experience'),
+        startOf('projects'),
+      )
+      const projectsSection = portfolio.slice(
+        startOf('projects'),
+        startOf('skills'),
+      )
+      const sections = [
+        'top',
+        'competencies-title',
+        'stories',
+        'experience',
+        'projects',
+        'skills',
+      ].map(startOf)
+      assert.ok(
+        sections.every((position, i) => position > (sections[i - 1] ?? -1)),
+      )
+      assert.doesNotMatch(experienceSection, /<details/)
       assert.deepEqual(
         [...storySection.matchAll(/id="([^"]+)" data-case-anchor/g)].map(
           ([, id]) => id,
         ),
-        ['booking', 'celebridog', 'quality', 'seoul-exchange', 'fav'],
+        ['booking', 'quality', 'reporting', 'fifo'],
       )
       assert.equal(
         (storySection.match(/<details class="case-disclosure">/g) ?? []).length,
-        5,
+        4,
       )
       assert.doesNotMatch(storySection, /<details[^>]*open/)
       for (const experience of localContent.experiences) {
         assert.ok(experienceSection.includes(experience.company))
-        for (const study of experience.caseStudies) {
-          const isCase = localContent.editorial.cases.some(
-            ({ id }) => id === study.id,
+        for (const { id, summary } of experience.caseStudies) {
+          assert.ok(experienceSection.includes(`id="${id}"`))
+          assert.ok(
+            experienceSection.includes(
+              renderToStaticMarkup(createElement('p', null, summary)),
+            ),
           )
-          const owningSection = isCase ? storySection : experienceSection
-          assert.ok(owningSection.includes(`id="${study.id}"`), study.title)
-          if (isCase)
-            assert.ok(
-              experienceSection.includes(`href="#${study.id}"`),
-              study.title,
-            )
-          for (const field of ['problem', 'analysis', 'action', 'result']) {
-            if (!study[field]) continue
-            const proof = renderToStaticMarkup(
-              createElement('dd', null, study[field]),
-            )
-            assert.ok(owningSection.includes(proof), study.title)
-            assert.equal(
-              portfolio.split(proof).length,
-              2,
-              `Duplicate case field: ${study.title}`,
-            )
-          }
         }
       }
-      for (const { id, summary } of localContent.editorial.cases) {
+      for (const { id, summary, implementation, verification } of localContent
+        .editorial.cases) {
+        assert.ok(experienceSection.includes(`href="#${id}"`))
         assert.ok(
           storySection.includes(
             renderToStaticMarkup(createElement('p', null, summary)),
           ),
-          id,
         )
+        for (const detail of [implementation, verification]) {
+          const proof = renderToStaticMarkup(createElement('dd', null, detail))
+          assert.ok(storySection.includes(proof), id)
+          assert.equal(portfolio.split(proof).length, 2, id)
+        }
       }
+      assert.match(projectsSection, /id="fav"/)
+      assert.match(projectsSection, /id="celebridog"/)
       assert.equal(
-        (portfolio.match(/<img[^>]+celebridog[^>]+>/gi) ?? []).length,
+        (projectsSection.match(/<img[^>]+celebridog[^>]+>/gi) ?? []).length,
         1,
       )
       const notes = renderToStaticMarkup(createElement(NotesPage))
@@ -181,13 +179,9 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       const footer = renderToStaticMarkup(
         createElement(SiteFooter, { page: 'portfolio', onOpenConsent() {} }),
       )
-      assert.ok(
-        portfolio.includes(
-          translations[language].editorial.cases.find(
-            ({ id }) => id === 'seoul-exchange',
-          ).title,
-        ),
-      )
+      assert.match(footer, /<footer id="contact">/)
+      assert.match(footer, /href="mailto:/)
+      assert.ok(footer.includes(localContent.editorial.labels.contact))
       assert.ok(notes.includes(translations[language].ui.notesEmpty))
       assert.ok(missingNote.includes(translations[language].ui.noteMissing))
       assert.ok(footer.includes(translations[language].ui.architectureLegacy))

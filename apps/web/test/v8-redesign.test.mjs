@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import test from 'node:test'
-import { evidence } from '../src/pages/portfolioEvidence.ts'
 import {
   indexPoint,
   railPoint,
@@ -15,73 +14,44 @@ const translations = JSON.parse(
   await readFile(new URL('../src/content.json', import.meta.url), 'utf8'),
 )
 
-for (const [language, content] of Object.entries(translations)) {
-  test(`casebook evidence matches its ${language} source and validation scope`, () => {
-    const details = content.experiences.flatMap(
-      ({ caseStudies }) => caseStudies,
-    )
-    const study = (id) => details.find((detail) => detail.id === id)
-    const summary = (id) =>
-      content.editorial.cases.find((item) => item.id === id).summary
-    const impact = (id) =>
-      content.editorial.impacts.find((item) => item.id === id)
-    const memory = study('seoul-exchange').result
-    const memoryScan = [
-      content.editorial.experience['seoul-exchange'].points.join(' '),
-      summary('seoul-exchange'),
-    ]
-    for (const state of [evidence.memory.before, evidence.memory.after]) {
-      assert.ok(memory.includes(state.join('–')))
-      for (const scan of memoryScan) assert.ok(scan.includes(state.join('–')))
-    }
-    assert.match(memory, /Android/)
-    assert.match(memory, /로그인 후 홈|home-screen memory use after login/)
-    assert.match(
-      memory,
-      /재직 중 운영 출시는 진행하지 못|did not reach production during my tenure/,
-    )
-    assert.match(study('booking').result, /랩에서 재현|in the lab/i)
-    assert.match(study('fav').title, /FAV/)
-    const dog = content.projects.find(({ id }) => id === 'celebridog')
-    assert.equal(dog.title, 'Celebridog')
-    for (const metric of dog.metrics.filter(
-      ({ scope }) => scope === 'contribution',
-    ))
-      assert.ok(summary('celebridog').includes(metric.value.slice(1)))
-    assert.match(impact('celebridog').context, /실기기|device/)
-    const oom = dog.metrics.find(({ label }) => label.includes('OOM'))
-    assert.ok(impact('celebridog').value.includes(oom.value.slice(1)))
-    const releaseMinutes = study('delivery').result.match(/\b20\b|20분/)[0]
-    const currentWork = content.editorial.experience.simpatico.points.join(' ')
-    assert.ok(currentWork.includes(releaseMinutes.slice(0, 2)))
+for (const [language, { editorial }] of Object.entries(translations)) {
+  test(`casebook keeps its ${language} verification scope and illustrative examples`, () => {
     assert.deepEqual(
-      content.editorial.impacts.map(({ id }) => id),
-      ['booking', 'celebridog', 'quality'],
+      editorial.cases.map(({ id }) => id),
+      ['booking', 'quality', 'reporting', 'fifo'],
     )
-    assert.match(impact('booking').context, /랩 검증|lab checks/i)
+    const [booking, quality, reporting, fifo] = editorial.cases
+    assert.match(booking.implementation, /잠금 순서|lock order/)
     assert.match(
-      summary('booking'),
-      /운영 효과는 측정하지 않았|Production impact was not measured/,
+      booking.verification,
+      /포인트 환불 기록이 한 건|one points refund/,
     )
+    assert.match(booking.limits, /장애 복구 전반|Broader recovery behavior/)
     assert.match(
-      summary('booking'),
-      /선택한 포인트 결제·취소|selected points payment and cancellation/,
+      quality.implementation,
+      /앱 백엔드.*도메인 오류.*상담센터 백엔드.*HTTP|app backend.*domain errors.*counseling center backend.*HTTP/,
     )
-    for (const item of content.editorial.cases)
-      assert.ok(item.detailLabel.trim())
-    const quality = study('quality').result
-    const { coverage, before, after, total } = evidence.quality
-    assert.equal(
-      impact('quality').value,
-      `${before}/${total} → ${after}/${total}`,
+    assert.doesNotMatch(quality.implementation, /\b(?:V2|CMS)\b/)
+    assert.match(quality.implementation, /PostgreSQL.*CI/)
+    assert.match(quality.limits, /대역|test doubles/)
+    assert.match(
+      quality.verification,
+      /놓친.*잡았|errors the earlier tests missed/,
     )
-    assert.match(quality, /LCOV[^.]*76\.5%/)
-    assert.equal(coverage, 76.5)
-    const detection = quality.split(/%(?:였|\.)/).at(-1)
-    for (const value of [before, after, total]) {
-      assert.match(detection, new RegExp(`\\b${value}\\b`))
-      assert.ok(summary('quality').match(/\d+/g).includes(String(value)))
-    }
+    assert.match(quality.verification, /불필요한 실패가 줄|failed less often/)
+    assert.match(
+      quality.verification,
+      /결과가 같은 조회 변경|equivalent query changes/,
+    )
+    assert.match(reporting.example.steps[0][1], /A팀|Team A/)
+    assert.match(reporting.example.steps[1][1], /B팀|Team B/)
+    assert.match(reporting.implementation, /소표본|small-sample protection/)
+    assert.deepEqual(
+      fifo.example.steps.map(([label]) => label),
+      ['M1 · M2', 'M3', 'M4 · M5'],
+    )
+    assert.match(fifo.implementation, /SAM/)
+    assert.match(fifo.limits, /다시 전달|redeliver/)
   })
 }
 
