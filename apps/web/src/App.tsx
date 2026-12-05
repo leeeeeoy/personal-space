@@ -141,7 +141,11 @@ export default function App() {
       }
     }
     const element = target && document.getElementById(target)
-    if (element && document.getElementById('content')?.contains(element)) {
+    if (
+      element &&
+      (document.getElementById('content')?.contains(element) ||
+        (page === 'portfolio' && element.matches('footer#contact')))
+    ) {
       const frame = requestAnimationFrame(() => {
         if (storedSection !== null) {
           try {
