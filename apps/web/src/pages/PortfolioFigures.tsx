@@ -1,10 +1,10 @@
 export function CaseExample({
   id,
   example,
-}: {
+}: Readonly<{
   id: string
   example: { title: string; steps: string[][] }
-}) {
+}>) {
   return (
     <figure className="case-figure" aria-labelledby={`${id}-example`}>
       <figcaption id={`${id}-example`}>{example.title}</figcaption>

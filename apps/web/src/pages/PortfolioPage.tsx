@@ -151,7 +151,9 @@ function CompanyExperience({
   )
 }
 
-function ProjectRow({ project }: { project: (typeof projects)[number] }) {
+function ProjectRow({
+  project,
+}: Readonly<{ project: (typeof projects)[number] }>) {
   return (
     <article className="editorial-project" id={project.id} tabIndex={-1}>
       <figure>
