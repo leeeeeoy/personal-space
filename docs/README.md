@@ -27,6 +27,7 @@
 | 문서·하네스 수정, 진단·리뷰·보안 점검 절차 선택 | [08 에이전트 작업과 검증](guides/08-agent-workflow.md) |
 | 사이트 지면·토큰·그래픽·시각화 변경              | [09 Design System](guides/09-design-system.md) |
 | 출시 전 브라우저·실기기 검증                     | [10 Release QA](guides/10-release-qa.md) |
+| 한국어 기술 글·개발 회고 작성 및 편집             | [12 기술 글 문체](guides/12-technical-writing-style.md) |
 | 새 연구 계획·승인·실행·분석·Brief·이해 대화·재개 | [14 Understanding-First Lab Workflow](guides/14-engineering-lab-workflow.md)                                           |
 
 Guides는 현재 규칙의 원본입니다. 현재 구현 사실은 실제 소스·설정을 기준으로 판단합니다. 운영 상태는 배포 시점에 별도로 확인하며 로컬 검사를 운영 검증으로 대체하지 않습니다.

@@ -66,6 +66,8 @@ V8에서는 등록된 공개 글의 상세 본문만 Markdown 렌더러 청크�
 
 ## 첫 글의 로컬 확인 순서
 
+한국어 기술 글과 개발 회고를 쓰거나 다듬을 때에는 [기술 글 문체](12-technical-writing-style.md)를 참고한다.
+
 1. [실험](../../templates/experiment.md), [학습 노트](../../templates/lab-note.md), [Writing](../../templates/writing.md) 중 필요한 템플릿을 해당 content 영역으로 복사하고 slug를 정한다.
 2. 제목·요약·실제 날짜·본문을 작성하고 개인정보/비공개 업무 자료/Secrets·근거를 검토한다. 템플릿의 `YYYY-MM-DD`는 반드시 바꾼다.
 3. `draft: true`로 두고 `apps/web`에서 아래 검사를 실행한다. 초안은 개발 서버에서도 제외되므로 화면 확인은 공개 필터를 바꾸지 않는 격리 복사본을 사용한다([Phase 4 검증 방식](../archive/work-records/13-phase4-go-lab-record-2026-10-15.md)). `draft: false` 전환은 사용자 공개 승인 후에만 한다. 비공개 초안은 public repo에 두지 않는다.
