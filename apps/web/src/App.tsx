@@ -143,6 +143,7 @@ export default function App() {
     const element = target && document.getElementById(target)
     if (
       element &&
+      !element.hasAttribute('data-case-anchor') &&
       (document.getElementById('content')?.contains(element) ||
         (page === 'portfolio' && element.matches('footer#contact')))
     ) {

@@ -18,40 +18,53 @@ for (const [language, { editorial }] of Object.entries(translations)) {
   test(`casebook keeps its ${language} verification scope and illustrative examples`, () => {
     assert.deepEqual(
       editorial.cases.map(({ id }) => id),
-      ['booking', 'quality', 'reporting', 'fifo'],
+      ['booking', 'quality', 'fifo'],
     )
-    const [booking, quality, reporting, fifo] = editorial.cases
-    assert.match(booking.implementation, /잠금 순서|lock order/)
+    const [booking, quality, fifo] = editorial.cases
+    assert.match(
+      booking.implementation,
+      /같은 순서로 DB 기록을 잠그|locked database records in the same order/,
+    )
+    assert.match(booking.verification, /기존 예약 ID|existing booking ID/)
     assert.match(
       booking.verification,
-      /포인트 환불 기록이 한 건|one points refund/,
+      /이미 연결된 예약이 남|cleanup kept records that were already linked/,
     )
-    assert.match(booking.limits, /장애 복구 전반|Broader recovery behavior/)
+    assert.match(
+      booking.verification,
+      /확정된 취소가 유지|left the confirmed cancellation in place/,
+    )
+    assert.match(
+      booking.verification,
+      /포인트 환불 기록도 한 건|one points refund record/,
+    )
+    assert.match(booking.limits, /장애에서 복구|full recovery process/)
+    assert.match(quality.summary, /PostgreSQL/)
     assert.match(
       quality.implementation,
-      /앱 백엔드.*도메인 오류.*상담센터 백엔드.*HTTP|app backend.*domain errors.*counseling center backend.*HTTP/,
+      /앱 서버.*상담센터 서버.*HTTP|App server.*Counseling center server.*HTTP/,
     )
+    assert.match(quality.implementation, /CI/)
     assert.doesNotMatch(quality.implementation, /\b(?:V2|CMS)\b/)
-    assert.match(quality.implementation, /PostgreSQL.*CI/)
-    assert.match(quality.limits, /대역|test doubles/)
+    assert.match(quality.limits, /테스트용으로 대신|stand-ins/)
     assert.match(
       quality.verification,
-      /놓친.*잡았|errors the earlier tests missed/,
+      /이전 테스트가 놓친 저장 오류|caught storage errors the earlier tests missed/,
     )
-    assert.match(quality.verification, /불필요한 실패가 줄|failed less often/)
     assert.match(
       quality.verification,
-      /결과가 같은 조회 변경|equivalent query changes/,
+      /불필요한 실패가 줄|tests failed less often/,
     )
-    assert.match(reporting.example.steps[0][1], /A팀|Team A/)
-    assert.match(reporting.example.steps[1][1], /B팀|Team B/)
-    assert.match(reporting.implementation, /소표본|small-sample protection/)
+    assert.match(
+      quality.verification,
+      /같은 결과를 돌려주는 조회 방식|kept the results the same/,
+    )
     assert.deepEqual(
       fifo.example.steps.map(([label]) => label),
       ['M1 · M2', 'M3', 'M4 · M5'],
     )
     assert.match(fifo.implementation, /SAM/)
-    assert.match(fifo.limits, /다시 전달|redeliver/)
+    assert.match(fifo.limits, /다시 전달|deliver the same message again/)
   })
 }
 

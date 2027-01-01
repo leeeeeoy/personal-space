@@ -70,39 +70,38 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
       locale.editorial.role,
       'Software Engineer | Backend & Product Engineering',
     )
-    assert.match(locale.profile.intro, /2022.*Flutter.*Spring Boot.*React/)
-    assert.deepEqual(
-      locale.editorial.competencies.map(({ title }) => title),
-      ['Backend Engineering', 'Software Reliability', 'Product Engineering'],
-    )
+    const { caseCompanyId, cases } = locale.editorial
+    assert.equal(caseCompanyId, 'simpatico')
+    assert.ok(locale.experiences.some(({ id }) => id === caseCompanyId))
+    assert.equal(new Set(cases.map(({ id }) => id)).size, cases.length)
+    for (const story of cases) {
+      for (const key of ['issue', 'summary', 'observed', 'stack']) {
+        assert.ok(story[key].trim(), story.id + '.' + key)
+      }
+    }
     assert.deepEqual(
       locale.experiences.map(({ id }) => id),
       ['simpatico', 'seoul-exchange', 'dozn'],
     )
     const [simpatico, seoul, dozn] = locale.experiences
-    assert.deepEqual(
-      simpatico.responsibilities.map(({ area }) => area),
-      ['Backend', 'Web', 'Mobile', 'Reliability'],
+    const reporting = simpatico.work.find(({ id }) => id === 'reporting')
+    const kiosk = simpatico.work.find(({ id }) => id === 'fav')
+    assert.match(
+      reporting.summary,
+      /검사 당시의 팀|team each person belonged to on their assessment date/,
     )
+    assert.match(
+      reporting.summary,
+      /인원이 적은 팀은 결과를 가리|hid results for teams with too few participants/,
+    )
+    assert.match(kiosk.summary, /대기 중에만|only while idle/)
     assert.match(JSON.stringify(simpatico), /AWS Amplify/)
     assert.match(JSON.stringify(simpatico), /Fastlane.*Codemagic/)
-    assert.deepEqual(simpatico.skills.slice(0, 4), [
-      'Java',
-      'Spring Boot',
-      'PostgreSQL',
-      'SQL',
-    ])
-    assert.match(
-      seoul.caseStudies[0].summary,
-      /출시 전 신규|pre-release Flutter/,
-    )
-    assert.match(
-      seoul.caseStudies[0].summary,
-      /리소스를 초기화|resource initialization/,
-    )
+    assert.match(seoul.work[0].summary, /새 앱|pre-release Flutter/)
+    assert.match(seoul.work[0].summary, /같은 Android 기기|same Android device/)
     assert.ok(locale.skillGroups[0].items.includes('SQL'))
-    const delivery = locale.skillGroups.find(
-      ({ title }) => title === 'Infrastructure & Delivery',
+    const delivery = locale.skillGroups.find(({ items }) =>
+      items.includes('AWS Lambda'),
     )
     for (const technology of [
       'AWS',
@@ -113,19 +112,19 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
       'Codemagic',
     ])
       assert.ok(delivery.items.includes(technology), technology)
-    assert.match(dozn.summary, /2022년 9월|September 2022/)
-    assert.match(dozn.caseStudies[1].summary, /Domain|domain layer/)
-    assert.match(locale.editorial.kiosk.description, /대기 화면|idle screen/)
+    assert.match(dozn.work[0].summary, /2022년 9월|September 2022/)
+    assert.match(
+      dozn.work[1].summary,
+      /필요하지 않은 코드 계층|layers of code the team no longer needed/,
+    )
     assert.deepEqual(
       locale.projects.map(({ id }) => id),
       ['celebridog', 'tickie', 'cafein'],
     )
     const dog = locale.projects[0]
     assert.match(dog.highlights.join(' '), /WebP/)
-    assert.deepEqual(
-      dog.metrics.map(({ value, scope }) => [value, scope]),
-      [['10K+', 'service']],
-    )
+    assert.doesNotMatch(JSON.stringify(dog), /10K\+|10,000|90%/)
+    assert.doesNotMatch(seoul.work[0].summary, /[0-9] MB|20%/)
     assert.ok(!dog.skills.includes('Supabase'))
     assert.match(locale.projects[1].description, /Supabase/)
     for (const project of locale.projects) {
@@ -203,7 +202,7 @@ test('motion is progressive and respects reduced-motion preferences', () => {
   assert.match(appSource, /observer\.unobserve\(entry\.target\)/)
   assert.match(notesPageSource, /data-reveal/)
   assert.match(stylesSource, /@keyframes hero-enter/)
-  assert.match(stylesSource, /@keyframes disclosure-enter/)
+  assert.match(stylesSource, /animation: none !important/)
   assert.match(
     stylesSource,
     /@media \(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\)/,

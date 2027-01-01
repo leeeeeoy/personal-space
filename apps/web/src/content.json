@@ -1,12 +1,9 @@
 {
   "ko": {
     "profile": {
-      "eyebrow": "SOFTWARE ENGINEER · SINCE 2022",
       "name": "Yoel Jang",
       "role": "Software Engineer",
       "email": "hoheho18@gmail.com",
-      "headline": "데이터 흐름을 분석하고 서비스의 정합성과 신뢰성을 개선합니다.",
-      "intro": "2022년부터 상용 소프트웨어를 개발하고 운영해 왔습니다. Flutter 앱으로 시작해 Java·Spring Boot 백엔드와 React·TypeScript 웹까지 개발 범위를 넓혔습니다.",
       "links": [
         {
           "label": "GitHub",
@@ -28,168 +25,111 @@
         "website": "https://clify.co.kr/",
         "role": "Software Engineer",
         "period": "2025.04 — 현재",
-        "summary": "심리상담·검사 서비스를 개발하고 운영합니다. Java·Spring Boot로 상담센터의 초기 업무 API를 구축하는 데 참여했습니다. 이후 예약 연동과 접근 범위, 수납·환불 규칙을 보완했습니다.",
-        "caseStudies": [
+        "summary": "심리 상담과 검사를 제공하는 클라이피의 서버, 웹, 앱을 개발했습니다.",
+        "id": "simpatico",
+        "work": [
           {
             "id": "center-api",
-            "title": "상담센터 운영 API",
-            "summary": "로그인·일정·상담 기록·수납 API의 초기 구축에 참여했습니다. 계정의 접근 범위와 결제에 기록된 실제 차감액을 반영하도록 후속 처리를 보완했습니다."
+            "title": "상담센터 관리 기능",
+            "summary": "Spring Boot로 로그인, 일정, 상담 기록, 수납 기능의 초기 개발에 참여했습니다. 센터별 접근 범위와 실제 차감액을 수납 처리에 반영했습니다."
           },
           {
             "id": "connect",
             "title": "Clify Connect 예약 웹",
-            "summary": "상담 상품·상담사를 고르는 화면부터 예약을 변경하거나 취소하는 화면까지 Spring API에 연결했습니다. React 화면에 센터별 안내와 변경 가능 조건을 반영하고 AWS Amplify로 배포했습니다."
+            "summary": "React와 TypeScript로 상담 상품과 상담사를 고르고 예약·변경·취소하는 화면을 만들었습니다. 센터마다 다른 안내와 예약 변경 조건을 적용하고 AWS Amplify로 배포했습니다."
           },
           {
             "id": "assessments",
-            "title": "계약별 검사 웹",
-            "summary": "계약마다 다른 검사 구성·순서와 응답 저장, 결과 조회와 상담 예약을 연결했습니다. R&D가 제공한 계산식과 판정 기준을 구현하고 경계값을 검증했습니다."
+            "title": "검사 웹",
+            "summary": "계약에 맞는 검사를 정해진 순서로 진행하고 답변을 저장하도록 했습니다. 결과 화면에서 상담 예약으로 이어지게 하고, 연구팀이 제공한 채점 기준이 점수 경계에서 올바르게 적용되는지 확인했습니다."
+          },
+          {
+            "id": "reporting",
+            "title": "관리자 화면의 검사 통계",
+            "summary": "검사 결과는 검사 당시의 팀으로 묶고, 대상 인원은 조회 기간 마지막 날을 기준으로 셌습니다. 인원이 적은 팀은 결과를 가리도록 했습니다."
+          },
+          {
+            "id": "fav",
+            "title": "FAV 키오스크",
+            "summary": "키오스크는 Flutter로 카메라·마이크·음성 기능을 연결하고 React로 검사 화면을 표시합니다. 측정이 진행 중일 때 화면이 바뀌지 않도록 대기 중에만 새 버전을 확인하고 필요할 때 다시 불러오게 했습니다."
+          },
+          {
+            "id": "clify-app",
+            "title": "Flutter 앱 관리",
+            "summary": "앱 구조를 정리하고 Android·iOS 기능을 연결했습니다. 검사 중 발생한 측정 오류도 수정했습니다. GA4와 운영 데이터를 살펴보고, 결제 실패와 중도 이탈을 구분할 수 있도록 결제 시도와 실패를 따로 기록하자고 제안했습니다."
           },
           {
             "id": "delivery",
-            "title": "Android·iOS 배포 자동화",
-            "summary": "Fastlane으로 Android·iOS 빌드와 스토어 업로드, iOS 코드 서명을 자동화했습니다. Codemagic에 같은 배포 절차를 연결해 팀원이 각자 환경을 설정하지 않아도 배포할 수 있게 했습니다."
+            "title": "앱과 서버 배포",
+            "summary": "Fastlane과 Codemagic으로 Android·iOS 앱 빌드와 스토어 업로드, iOS 서명을 자동화했습니다. AWS 배포 알림을 개선하고 상담센터 서버가 배포 후 상태 점검을 통과하지 못하면 이전 버전으로 돌아가도록 했습니다."
           }
-        ],
-        "highlights": [
-          "Flutter 앱에서 쓰임이 겹치는 계층과 패키지 구성을 정리했습니다. GA4·BigQuery 이벤트에서 이탈과 반복 오류를 찾고 일부 실패 사유를 추적할 수 있도록 했습니다."
-        ],
-        "skills": [
-          "Java",
-          "Spring Boot",
-          "PostgreSQL",
-          "SQL",
-          "Flutter",
-          "Dart",
-          "Kotlin",
-          "Swift",
-          "React",
-          "TypeScript",
-          "Playwright",
-          "GitHub Actions",
-          "Fastlane",
-          "Sentry",
-          "Codemagic"
-        ],
-        "responsibilities": [
-          {
-            "area": "Backend",
-            "description": "센터 일정과 앱 예약을 연결했습니다. 센터 운영과 검사 통계에 필요한 업무 기준을 서버에 구현했습니다."
-          },
-          {
-            "area": "Web",
-            "description": "React·TypeScript로 고객용 예약 웹과 검사 웹, 관리자 화면을 개발했습니다."
-          },
-          {
-            "area": "Mobile",
-            "description": "Flutter 앱의 기능과 구조를 다듬었습니다. Android·iOS 배포와 네이티브 연동을 맡고 측정 오류도 수정했습니다."
-          },
-          {
-            "area": "Reliability",
-            "description": "실제 DB를 쓰는 회귀 테스트를 CI에 연결했습니다. 기존 AWS 배포 흐름에서 알림을 보완하고 상담센터 백엔드의 헬스 체크가 실패하면 이전 이미지로 돌아가도록 했습니다."
-          }
-        ],
-        "id": "simpatico"
+        ]
       },
       {
         "company": "서울거래",
         "website": "https://www.seoulexchange.kr/",
         "role": "Software Engineer",
         "period": "2024.04 — 2025.04",
-        "summary": "비상장 주식 거래 Flutter 앱을 인수했습니다. 기존 앱을 운영하면서 별도의 새 앱을 개발했습니다.",
-        "caseStudies": [
+        "summary": "비상장 주식 거래 앱을 운영하면서 별도의 새 Flutter 앱을 출시 전 단계까지 개발했습니다.",
+        "id": "seoul-exchange",
+        "work": [
           {
             "id": "seoul-exchange",
-            "title": "별도 Flutter 앱 리빌드",
-            "summary": "출시 전 신규 Flutter 앱의 공통 라우팅과 화면 상태를 다시 설계했습니다. 화면에 진입할 때 리소스를 초기화하도록 해 열지 않은 화면의 리소스를 미리 만드는 경우를 줄였습니다."
-          }
-        ],
-        "highlights": [],
-        "skills": [
-          "Flutter",
-          "Dart",
-          "Bloc",
-          "WebSocket",
-          "MethodChannel",
-          "Sentry",
-          "Fastlane"
-        ],
-        "responsibilities": [
-          {
-            "area": "Mobile",
-            "description": "운영 앱에서는 증권사 WebView 인증, 채널톡 네이티브 SDK와 실시간 시세 연동을 보완했습니다. 연결이 끊기면 다시 연결하고 앱으로 돌아오면 시세를 갱신하도록 했습니다."
+            "title": "새 앱의 메모리 사용량 비교",
+            "summary": "필요한 데이터와 기능을 화면을 열 때 불러오도록 새 앱의 구조를 바꿨습니다. 같은 Android 기기에서 로그인 후 홈 화면을 비교했을 때 새 앱이 메모리를 덜 사용했습니다."
           },
           {
-            "area": "Collaboration & Delivery",
-            "description": "두 명이 개발을 나눠 맡았습니다. 공통 구조와 기능을 구현하고 코드 리뷰와 문서화를 진행했습니다. Fastlane과 match로 iOS 서명과 배포를 자동화했습니다."
+            "id": "seoul-live-app",
+            "title": "운영 앱의 인증과 실시간 시세",
+            "summary": "앱 안의 증권사 인증 화면과 채널톡 연동을 개선했습니다. 시세 연결이 끊기면 다시 연결하고, 앱으로 돌아오면 시세를 새로 불러오도록 했습니다."
+          },
+          {
+            "id": "seoul-delivery",
+            "title": "팀 작업과 iOS 배포",
+            "summary": "두 명이 개발을 나눠 맡았습니다. 공통 기능을 만들고 코드 리뷰와 문서화를 진행했습니다. Fastlane과 match로 iOS 서명과 배포를 자동화했습니다."
           }
-        ],
-        "id": "seoul-exchange"
+        ]
       },
       {
         "company": "더즌",
         "website": "https://www.dozn.co.kr/",
         "role": "Software Engineer",
         "period": "2022.01 — 2024.04",
-        "summary": "아파트 관리 서비스에서 시니어 개발자와 Flutter 앱을 함께 구축했습니다. 2022년 9월 출시 후 기능 개발과 스토어 배포, 운영을 맡았습니다.",
-        "caseStudies": [
+        "summary": "아파트 관리 서비스를 Flutter로 옮기는 작업에 참여했습니다. 이후 새로 합류한 개발자와 업무를 나누고 앱과 웹의 개발, 배포, 운영을 이끌었습니다.",
+        "id": "dozn",
+        "work": [
           {
             "id": "dozn-app",
-            "title": "Flutter 앱 전환과 출시",
-            "summary": "React Native 앱을 Flutter로 전환했습니다. 출시 뒤에도 인증과 자동이체 등 주요 흐름의 기능 개선과 운영 이슈 대응을 이어갔습니다."
+            "title": "아파트 관리 앱 전환과 출시",
+            "summary": "시니어 개발자와 React Native 앱을 Flutter로 옮기고 2022년 9월에 출시했습니다. 거주지 등록, 세대 인증, 전자투표와 계좌·ARS 인증을 거치는 자동이체 신청·변경·해지를 구현했습니다."
           },
           {
             "id": "dozn-backoffice",
-            "title": "백오피스 구조 단순화",
-            "summary": "팀 규모와 변경 빈도에 비해 계층이 복잡했습니다. 쓰이지 않는 Domain 계층과 추상화를 걷어내 운영 환경에 반영했습니다."
-          }
-        ],
-        "highlights": [
-          "Firebase Analytics와 Crashlytics를 적용하고 오류 알림을 Slack에 연결했습니다. Fastlane으로 반복 배포를 자동화했습니다."
-        ],
-        "skills": [
-          "Flutter",
-          "Dart",
-          "Bloc",
-          "Riverpod",
-          "GraphQL",
-          "Firebase",
-          "Fastlane"
-        ],
-        "responsibilities": [
-          {
-            "area": "Mobile",
-            "description": "거주지 등록, 세대 인증, 전자투표와 계좌·ARS 인증을 거치는 자동이체 신청·변경·해지 흐름을 구현했습니다."
+            "title": "관리사무소 웹과 모바일 투표",
+            "summary": "Flutter Web으로 관리사무소 화면을 만들고, 앱을 설치하지 않아도 모바일 웹에서 투표할 수 있도록 했습니다. 운영하면서 팀에 필요하지 않은 코드 계층을 덜어내 수정 범위를 줄였습니다."
           },
           {
-            "area": "Web",
-            "description": "관리사무소용 Flutter Web 백오피스의 초기 구조와 기본 기능을 구현했습니다. 앱을 설치하지 않은 사용자도 모바일 웹에서 전자투표에 참여할 수 있게 했습니다."
+            "id": "dozn-delivery",
+            "title": "오류 알림과 배포",
+            "summary": "Firebase Analytics와 Crashlytics를 연결해 앱 사용과 오류를 확인했습니다. 오류는 Slack에서 알림을 받고 Fastlane으로 앱 배포를 자동화했습니다."
           }
-        ],
-        "id": "dozn"
+        ]
       }
     ],
     "projects": [
       {
         "title": "Celebridog",
-        "subtitle": "반려견 숏폼 SNS",
-        "description": "반려견 숏폼 SNS의 모바일 앱 구조·영상 편집·성능 개선을 맡아 약 1년간 운영했습니다. 인증·DB·Storage 구축은 다른 개발자가 담당했습니다.",
+        "subtitle": "반려견 짧은 영상 앱",
+        "description": "Flutter 앱 구조와 영상 편집을 맡고 앱의 메모리 문제를 개선했습니다. 로그인과 데이터 저장은 다른 개발자가 맡았습니다.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/celdog.webp",
           "alt": "Celebridog 앱 피드 화면",
           "width": 720,
           "height": 1561
         },
-        "metrics": [
-          {
-            "value": "10K+",
-            "label": "서비스 규모 · 다운로드",
-            "scope": "service"
-          }
-        ],
         "highlights": [
-          "화면에 맞는 크기로 이미지를 디코딩하도록 다운샘플링을 적용하고 WebP로 변환했습니다.",
-          "기기에서 영상 구간을 편집하고 인코딩해 결과물을 업로드하도록 구현했습니다."
+          "이미지를 화면에 표시할 크기에 맞춰 불러오고 WebP로 바꿨습니다.",
+          "휴대폰에서 영상의 원하는 구간을 자르고 업로드할 파일을 만들 수 있게 했습니다."
         ],
         "skills": ["Flutter", "Datadog", "FFmpeg"],
         "links": [],
@@ -198,7 +138,7 @@
       {
         "title": "Tickie",
         "subtitle": "Dynamic Island 타이머",
-        "description": "기획·디자인 담당자와 Flutter 타이머 앱을 만들었습니다. Swift와 MethodChannel로 Live Activities를 연결했습니다. Supabase로 인증과 데이터 처리도 구현해 스토어에 배포했습니다.",
+        "description": "기획·디자인 담당자와 Flutter 타이머를 만들었습니다. Swift로 Dynamic Island에 남은 시간을 표시하고, Supabase로 로그인과 데이터 저장을 연결해 앱을 출시했습니다.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/tickie.webp",
           "alt": "Tickie 타이머 앱 화면",
@@ -214,13 +154,12 @@
         ],
         "links": [],
         "id": "tickie",
-        "metrics": [],
         "highlights": []
       },
       {
         "title": "Cafein",
-        "subtitle": "카공인을 위한 지도",
-        "description": "카페의 작업 환경과 혼잡도를 탐색하는 지도 서비스입니다. 앱의 로그인·지도·리뷰 기능을 맡았습니다. 서비스는 현재 종료했습니다.",
+        "subtitle": "일하거나 공부할 카페 찾기",
+        "description": "일하거나 공부하기 좋은 카페를 지도에서 찾고 얼마나 붐비는지 확인하는 서비스였습니다. 앱에서 로그인·지도 탐색·리뷰를 담당했습니다. 서비스는 종료됐습니다.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/cafein.webp",
           "alt": "Cafein 카페 지도 화면",
@@ -235,14 +174,13 @@
           }
         ],
         "id": "cafein",
-        "metrics": [],
         "highlights": []
       }
     ],
     "skillGroups": [
       {
-        "title": "Backend & Database",
-        "description": "서비스 API, SQL 집계와 데이터 정합성",
+        "title": "서버와 데이터베이스",
+        "description": "서버 API, 통계 집계, 데이터가 서로 맞는지 확인하는 작업",
         "items": [
           "Java",
           "Spring Boot",
@@ -253,18 +191,18 @@
         ]
       },
       {
-        "title": "Web",
-        "description": "고객용 예약·검사 웹과 관리자 도구",
+        "title": "웹",
+        "description": "예약·검사 웹과 관리 도구",
         "items": ["React", "TypeScript", "Vite", "Zustand"]
       },
       {
-        "title": "Mobile",
-        "description": "Flutter 앱 개발·운영과 네이티브 연동",
+        "title": "모바일 앱",
+        "description": "Flutter 앱과 Android·iOS 기능 연동",
         "items": ["Flutter", "Dart", "Bloc", "Kotlin", "Swift", "MethodChannel"]
       },
       {
-        "title": "Infrastructure & Delivery",
-        "description": "개발 환경과 배포 자동화, 메시지 처리 및 개인 사이트 운영",
+        "title": "개발 환경과 배포",
+        "description": "개발 환경, 배포, 메시지 처리, 이 사이트 운영",
         "items": [
           "AWS",
           "AWS Lambda",
@@ -277,8 +215,8 @@
         ]
       },
       {
-        "title": "Testing & Monitoring",
-        "description": "실제 DB 통합 테스트, UI 회귀 검증과 오류 관측",
+        "title": "테스트와 오류 추적",
+        "description": "데이터베이스·브라우저 테스트와 오류 추적",
         "items": [
           "Integration Testing",
           "Playwright",
@@ -297,7 +235,7 @@
       "lightTheme": "라이트 테마로 전환",
       "contactLinks": "연락 및 외부 링크",
       "impactHeading": "주요 작업과 개선 사례",
-      "experienceHeading": "경력과 담당 업무",
+      "experienceHeading": "회사 경력",
       "projectsHeading": "출시한 프로젝트",
       "skillsHeading": "기술과 사용 경험",
       "context": "상황과 조건",
@@ -311,7 +249,6 @@
       "projectDetails": "프로젝트 자세히 보기",
       "website": "홈페이지 열기",
       "flow": "흐름",
-      "technologies": "사용 기술",
       "viewOn": "에서 보기",
       "footerHeading": "복잡한 문제를\n함께 단순하게.",
       "privacyNote": "방문 집계와 Microsoft Clarity는 동의한 경우에만 사용합니다.",
@@ -343,7 +280,7 @@
       "notesEmpty": "아직 작성된 기록이 없습니다.",
       "engineeringDescription": "성능, 아키텍처, 플랫폼 제약과 외부 연동 문제를 분석하고 해결한 과정을 기록합니다.",
       "decisionsDescription": "우선순위와 기술 선택, 제품 실험에서 무엇을 근거로 결정했는지 기록합니다.",
-      "metaDescription": "Software Engineer Yoel Jang의 포트폴리오입니다. 백엔드, 소프트웨어 신뢰성, 제품 개발 사례와 Flutter 앱 개발·운영 경험을 소개합니다.",
+      "metaDescription": "Software Engineer Yoel Jang의 포트폴리오입니다. 예약, 데이터베이스 테스트, 알림 재시도 사례와 회사별 경력을 소개합니다.",
       "imageAlt": "숲과 연못을 바라보는 소프트웨어 엔지니어 Yoel Jang",
       "navHome": "홈",
       "navPortfolio": "포트폴리오",
@@ -362,7 +299,7 @@
       "notesCompatibility": "이전 Notes 주소를 유지하고 있습니다. 새 기술 기록은 Lab에서 소개합니다.",
       "visitLab": "Lab 둘러보기 →",
       "portfolioNavigation": "포트폴리오 섹션",
-      "experienceNav": "경력",
+      "experienceNav": "회사 경력",
       "projectsNav": "프로젝트",
       "skillsNav": "기술",
       "siteFooterHeading": "경험과 생각을\n남기는 곳.",
@@ -380,149 +317,143 @@
       "recordUpdated": "수정",
       "recordCode": "코드 블록",
       "recordTable": "표",
-      "roleScope": "담당 범위",
       "visitStats": "사이트 방문 횟수",
       "visitsToday": "오늘",
       "visitsTotal": "누적"
     },
     "editorial": {
       "role": "Software Engineer | Backend & Product Engineering",
-      "focus": "지금은 데이터 정합성, 동시성 제어, 시스템 간 연동을 다룹니다. 구현 결과를 실제 데이터베이스에서 확인합니다. 서버에서 구현한 업무 규칙은 사용자 화면과 제품 흐름에 반영합니다.",
       "labels": {
-        "competencies": "핵심 역량",
         "selected": "대표 사례",
-        "projects": "보조 프로젝트",
+        "projects": "사이드 프로젝트",
         "skills": "사용한 기술",
         "contact": "연락처",
         "open": "사례 읽기",
         "close": "접기",
-        "companyCases": "관련 사례",
-        "background": "배경과 문제",
-        "implementation": "구현",
-        "verification": "검증",
-        "contribution": "내가 맡은 범위",
-        "limits": "남은 확인 사항",
-        "projectScale": "서비스 규모",
+        "background": "배경",
+        "implementation": "바꾼 방법",
+        "verification": "확인한 내용",
+        "contribution": "역할",
+        "limits": "확인 범위",
         "lab": "질문을 실험으로 확인하는 기술 기록입니다.",
         "writing": "일상의 경험과 생각을 돌아보는 공간입니다.",
-        "empty": "공개 글 없음"
+        "empty": "공개 글 없음",
+        "observed": "결과",
+        "mine": "기여",
+        "issue": "문제",
+        "mock": "설명용 예시",
+        "compare": "테스트 전후",
+        "figureNotes": "예시 설명"
       },
-      "competencies": [
-        {
-          "title": "Backend Engineering",
-          "description": "업무 규칙을 API와 데이터베이스에 반영합니다. 동시에 들어오는 요청과 서버 간 연동에서 데이터가 어떻게 바뀌는지 살핍니다."
-        },
-        {
-          "title": "Software Reliability",
-          "description": "실제 DB에서 응답과 저장 결과를 함께 확인합니다. 반복할 수 있는 검증은 CI에 연결합니다."
-        },
-        {
-          "title": "Product Engineering",
-          "description": "예약, 검사, 관리자 통계의 업무 기준을 화면에 연결합니다. 모바일 앱을 운영하며 쌓은 경험을 웹과 백엔드 개발에도 활용합니다."
-        }
-      ],
       "cases": [
         {
           "id": "booking",
-          "title": "서버 간 예약 정합성과 동시성 제어",
-          "summary": "생성 응답을 받지 못해 다시 요청하면 기존 예약을 찾아 연결하도록 했습니다. 취소와 일정 변경이 겹칠 때는 환불 기록과 예약 상태를 보호했습니다.",
-          "background": "예약을 요청하는 서버와 저장하는 서버가 따로 있었습니다. 생성 응답을 받지 못하면 재요청으로 같은 예약이 생길 수 있었습니다. 취소와 일정 변경이 겹칠 때는 먼저 확정한 상태를 지켜야 했습니다.",
-          "implementation": "생성 요청이 다시 오면 조건에 맞는 기존 예약을 재사용하도록 했습니다. 연결되지 않은 예약은 현재 상태를 확인한 뒤 정리합니다. 동시에 변경될 수 있는 기록의 잠금 순서를 맞췄습니다. 잠금을 얻고 상태를 다시 읽어 확정된 취소가 덮어쓰이거나 환불이 중복되지 않도록 했습니다.",
-          "verification": "검증한 재요청·정리 경로에서 기존 예약 식별자를 다시 쓰고 연결된 예약이 보존되는지 확인했습니다. 시험한 일부 취소 경합 조건에서는 취소 상태가 유지되고 포인트 환불 기록이 한 건만 남았습니다.",
-          "contribution": "기존 서비스와 상태 규칙 안에서 초기 예약 연동 API를 만들고 두 서버의 예약 기록을 연결했습니다. 이후 재요청과 미연결 예약 정리를 보완하고 취소가 다른 요청과 겹치는 경우도 다뤘습니다.",
-          "limits": "장애 복구 전반은 별도 검증이 필요합니다.",
+          "title": "같은 예약이 두 번 생기지 않도록",
+          "summary": "같은 요청이 다시 오면 조건에 맞는 기존 예약을 사용하고, 일정 변경과 취소가 겹칠 때는 예약 상태를 다시 확인하도록 했습니다.",
+          "background": "예약을 요청하는 서버와 저장하는 서버가 따로 있었습니다. 응답이 오지 않으면 요청한 서버는 예약이 저장됐는지 알 수 없었습니다. 취소와 일정 변경이 같은 예약을 동시에 바꾸려 할 때도 처리 순서가 중요했습니다.",
+          "implementation": "예약을 다시 요청받으면 조건에 맞는 기존 예약을 찾아 돌려줬습니다. 연결되지 않은 예약을 정리할 때는 이미 연결된 예약이 남도록 상태를 확인했습니다. 일정 변경과 취소는 같은 순서로 DB 기록을 잠그고, 잠근 뒤 예약 상태를 다시 확인한 다음 처리했습니다.",
+          "verification": "다시 요청했을 때 기존 예약 ID를 돌려주고, 정리 과정에서도 이미 연결된 예약이 남는 것을 확인했습니다. 취소와 일정 변경이 겹친 테스트에서는 확정된 취소가 유지됐고 포인트 환불 기록도 한 건만 남았습니다.",
+          "contribution": "두 서버의 예약 기록을 연결하는 API를 만들었습니다. 되풀이된 예약 요청과 연결되지 않은 예약을 정리하는 작업, 취소와 일정 변경이 겹치는 처리를 보완했습니다.",
+          "limits": "각 서버를 PostgreSQL에 연결한 테스트에서 확인했습니다. 실제 서버끼리 요청을 다시 보내는 상황이나 장애에서 복구되는 전체 과정은 확인하지 않았습니다.",
           "example": {
-            "title": "예시 · 생성 응답이 유실됐을 때",
+            "title": "예약을 저장한 뒤 응답이 끊기면",
             "steps": [
               [
-                "예약 저장 서버",
-                "예약을 저장했지만 요청을 보낸 서버는 응답을 받지 못합니다."
+                "예약 저장",
+                "예약은 저장됐지만 요청한 서버가 응답을 받지 못합니다."
               ],
-              ["요청 서버", "같은 요청을 다시 보냅니다."],
+              ["다시 요청", "요청한 서버에서 같은 요청을 다시 보냅니다."],
               [
-                "예약 재사용",
+                "기존 예약 사용",
                 "조건에 맞는 기존 예약을 찾아 두 서버의 기록을 연결합니다."
               ]
             ]
-          }
+          },
+          "issue": "예약이 저장됐어도 응답이 끊기면 같은 요청이 다시 올 수 있었습니다. 일정 변경이 취소와 겹치면 이미 취소된 예약을 다시 바꿀 수도 있었습니다.",
+          "observed": "테스트에서 재요청은 기존 예약으로 처리됐습니다. 취소가 이미 끝난 경우 취소 상태가 유지됐고 포인트 환불 기록도 한 건만 남았습니다.",
+          "stack": "Spring Boot · PostgreSQL"
         },
         {
           "id": "quality",
-          "title": "PostgreSQL 통합 테스트와 결함 검증",
-          "summary": "기존 테스트가 놓친 저장 상태 오류를 잡았습니다. 조회 결과가 같은데도 테스트가 실패하는 경우도 줄였습니다.",
-          "background": "대역 호출만 확인하면 예약 상태와 금액이 DB에 어떻게 남는지 알기 어렵습니다. 조회 방식만 바뀌어 결과가 같아도 실패하는 테스트도 있었습니다.",
-          "implementation": "두 백엔드의 테스트에 각각 실제 PostgreSQL을 연결했습니다. 앱 백엔드는 서비스를 직접 호출해 반환값과 도메인 오류, 예약·결제·포인트·환불 기록을 확인합니다. 상담센터 백엔드는 HTTP 응답과 최종 DB 상태를 함께 확인합니다. 예약·취소·일정 변경 요청이 겹치는 시나리오도 만들어 CI에서 반복 실행하도록 했습니다.",
-          "verification": "선정한 결함을 주입해 비교했습니다. 개선한 테스트는 기존 테스트가 놓친 저장 상태 오류를 잡았습니다. 결과가 같은 조회 변경을 별도로 적용했을 때도 불필요한 실패가 줄었습니다.",
-          "contribution": "서비스별 DB 테스트 환경을 보완하고 요청이 겹치는 상황과 최종 저장 상태를 확인하는 테스트를 추가했습니다. 개선 전후 테스트에 선정한 결함과 동등한 조회 변경을 각각 적용해 비교했습니다.",
-          "limits": "일부 외부 API와 알림 호출에는 대역을 사용했습니다. 검증 범위는 각 백엔드의 동작과 최종 저장 상태입니다.",
+          "title": "예약과 환불이 제대로 저장됐는지 확인",
+          "summary": "두 서버의 테스트를 PostgreSQL에 연결했습니다. 요청이 겹쳐도 예약과 환불 기록이 예상대로 남는지 확인하도록 했습니다.",
+          "background": "처리 요청이 들어오거나 성공 응답이 돌아와도 예약 상태나 금액이 잘못 저장될 수 있었습니다. 조회 결과가 그대로인데 데이터베이스에서 값을 읽는 방법만 바꿔도 실패하는 테스트가 있었습니다.",
+          "implementation": "앱 서버의 테스트에서는 기능을 직접 실행해 돌아온 값과 오류, 예약·결제·포인트·환불 기록을 확인했습니다. 상담센터 서버의 테스트에서는 HTTP 응답과 데이터베이스에 남은 내용을 함께 확인했습니다. 예약·취소·일정 변경이 겹치는 상황은 코드 검사 과정(CI)에서 반복 실행하도록 했습니다.",
+          "verification": "정해 둔 오류를 일부러 넣어 보니 이전 테스트가 놓친 저장 오류를 찾아냈습니다. 별도로 같은 결과를 돌려주는 조회 방식으로 바꿨을 때는 불필요한 실패가 줄었습니다.",
+          "contribution": "각 서버의 테스트를 실제 PostgreSQL에 연결하고, 요청이 겹친 뒤 남는 기록을 확인하는 테스트를 추가했습니다. 바꾸기 전과 후에 같은 오류를 넣어 결과를 비교했습니다.",
+          "limits": "일부 외부 서비스와 알림은 실제로 실행하지 않고 테스트용으로 대신했습니다. 각 서버의 동작과 데이터베이스에 남은 기록을 확인했습니다.",
           "example": {
-            "title": "같은 예약 충돌을 어디까지 보는가",
-            "steps": [
-              ["대역 중심", "예약 저장이나 환불 함수를 호출했는지 확인합니다."],
-              [
-                "실제 PostgreSQL 연결",
-                "충돌 요청이 어떻게 끝났는지, 활성 예약과 환불이 DB에 어떻게 남았는지 확인합니다."
-              ]
-            ]
-          }
-        },
-        {
-          "id": "reporting",
-          "title": "시점 기반 통계 집계와 비즈니스 로직",
-          "summary": "검사 당시의 소속과 조회 기간이 끝난 날의 대상 인원을 구분해 기업 관리자 통계에 반영했습니다.",
-          "background": "검사를 마친 구성원이 다른 팀으로 옮기거나 퇴사할 수 있습니다. 현재 소속으로 과거 검사를 묶으면 당시의 조직별 결과가 바뀝니다. 같은 사람이 여러 번 검사하면 측정 건수와 대상 인원도 달라집니다.",
-          "implementation": "SQL로 소속과 재직 이력을 조회했습니다. 측정값은 측정 당시 상태로 분류하고 대상 인원은 조회 기간 마지막 날을 기준으로 셌습니다. 최신값을 쓰는 집계에서는 조회 기간 안에서 사람마다 가장 최근 측정값을 골랐습니다. 소표본 보호가 필요한 응답은 서버에서 값을 가렸고 집계 API를 관리자 화면에 연결했습니다.",
-          "verification": "시점별 인원 집계와 소표본 응답을 확인하는 테스트가 있습니다. 변경 당시 PostgreSQL에 연결한 전체 테스트 실행 기록도 남아 있습니다.",
-          "contribution": "시점별 SQL 집계와 소표본 응답 처리, 검사 통계 API와 관리자 화면의 연결을 맡았습니다.",
-          "limits": "소속 이력이 없는 과거 자료에는 별도 처리 규칙이 적용됩니다. 사용량이나 관리자 의사결정의 변화는 측정하지 않았습니다.",
-          "example": {
-            "title": "예시 · 조회 기간에 소속이 바뀐다면",
+            "title": "예약 요청이 겹칠 때 확인한 것",
             "steps": [
               [
-                "측정일",
-                "가상의 구성원이 A팀에서 검사합니다. 당시 재직 상태와 소속으로 측정값을 분류합니다."
+                "보강 전",
+                "예약을 저장하거나 환불하라는 요청이 들어갔는지 확인합니다."
               ],
               [
-                "조회 기간 종료일",
-                "구성원이 B팀으로 옮겼다면 기간 마지막 날의 B팀 대상 인원에 포함됩니다."
+                "보강 후",
+                "겹친 요청이 어떻게 끝났는지, 실제 데이터베이스에 어떤 예약과 환불이 남았는지 확인합니다."
               ]
             ]
-          }
+          },
+          "issue": "예약이나 환불 처리를 요청했다는 사실만 확인하면 데이터베이스에 잘못 저장된 기록을 놓칠 수 있었습니다.",
+          "observed": "일부러 저장 오류를 넣어 비교했더니, 바꾼 테스트가 이전에 놓친 오류를 찾아냈습니다.",
+          "stack": "PostgreSQL · CI"
         },
         {
           "id": "fifo",
-          "title": "SQS FIFO 배치의 부분 실패 처리",
-          "summary": "일시 실패가 나면 이미 처리한 메시지는 빼고 실패 지점부터 다시 시도하도록 했습니다.",
-          "background": "알림 메시지가 FIFO 큐에서 묶음으로 전달됐습니다. 중간에서 실패했을 때 배치를 통째로 재시도하면 앞서 보낸 알림도 다시 시도하게 됩니다.",
-          "implementation": "첫 일시 실패에서 발송을 멈추고 실패한 항목과 미처리 후속 항목을 반환했습니다. 다음 메시지를 먼저 처리하지 않도록 Lambda의 부분 실패 응답을 SAM의 이벤트 소스 설정과 연결했습니다.",
-          "verification": "모의 발송에서 성공 항목은 반환 목록에서 빠지고, 일시 실패 항목과 아직 처리하지 않은 후속 항목만 반환되는지 확인했습니다. 재시도로 해결되지 않는 응답도 별도로 검증했습니다.",
-          "contribution": "Lambda의 실패 반환 로직과 SAM 설정을 수정하고 모의 발송 테스트를 추가했습니다.",
-          "limits": "큐가 같은 메시지를 다시 전달할 수 있고 외부 발송 서비스가 발송 직후 응답을 잃을 수도 있습니다. 실제 발송 성공률은 측정하지 않았습니다.",
+          "title": "실패한 알림부터 다시 보내기",
+          "summary": "일시적으로 실패한 알림에서 발송을 멈췄습니다. 실패한 알림과 아직 보내지 않은 알림만 다시 처리하도록 했습니다.",
+          "background": "알림은 들어온 순서대로 한 묶음씩 처리했습니다. 중간 알림이 실패하면 앞서 보낸 알림을 다시 보내지 않으면서, 뒤쪽 알림이 먼저 나가지 않게 해야 했습니다.",
+          "implementation": "Lambda가 처음으로 일시 실패한 메시지에서 멈추고, 그 메시지와 아직 보내지 않은 메시지만 SQS에 돌려주도록 했습니다. SQS가 실패 목록을 받아 필요한 메시지만 다시 넘기도록 SAM 설정도 바꿨습니다.",
+          "verification": "알림을 실제로 보내지 않는 테스트에서 이미 보낸 항목이 빠지고, 실패한 항목과 그 뒤에 남은 항목만 돌아가는지 확인했습니다. 다시 시도해도 해결되지 않는 발송 오류도 따로 확인했습니다.",
+          "contribution": "다시 보낼 메시지를 고르는 Lambda 코드와 SAM 설정을 수정했습니다. 실패 지점에서 발송이 멈추는지 확인하는 테스트를 추가했습니다.",
+          "limits": "SQS가 같은 메시지를 다시 전달할 수 있고, 외부 서비스가 알림을 보낸 뒤 응답을 받지 못하는 경우도 있습니다. 실제 발송 성공률은 측정하지 않았습니다.",
           "example": {
-            "title": "예시 · 같은 순서로 처리하는 M1~M5",
+            "title": "세 번째 알림을 보내지 못하면",
             "steps": [
-              ["M1 · M2", "발송 성공. 재시도 목록에서 제외합니다."],
-              ["M3", "일시 실패. 재시도 대상으로 반환합니다."],
-              ["M4 · M5", "아직 발송하지 않았습니다. M3과 함께 반환합니다."]
+              ["M1 · M2", "이미 보냈으므로 다시 시도할 목록에서 뺍니다."],
+              ["M3", "일시적으로 실패해 다시 보낼 목록에 넣습니다."],
+              ["M4 · M5", "아직 보내지 않았으므로 M3과 함께 목록에 넣습니다."]
             ]
-          }
+          },
+          "issue": "알림 묶음에서 하나가 실패해 전체를 다시 처리하면 이미 보낸 알림까지 다시 보낼 수 있었습니다.",
+          "observed": "알림을 실제로 보내지 않는 테스트에서, 발송이 끝난 알림은 다시 보낼 목록에 들어가지 않았습니다.",
+          "stack": "SQS FIFO · Lambda · SAM"
         }
       ],
-      "kiosk": {
-        "title": "FAV 키오스크",
-        "subtitle": "Flutter 셸 · React 웹",
-        "description": "Flutter 셸은 WebView와 카메라·마이크·음성 기능을 연결했습니다. React는 검사 선택과 측정 화면을 맡았습니다. 대기 화면에서 웹 버전을 확인하고 필요할 때만 다시 로드합니다. 진행 중인 측정에는 영향을 주지 않도록 했습니다."
-      }
+      "graphics": {
+        "requester": "요청한 서버",
+        "store": "예약 저장 서버",
+        "request": "예약 요청",
+        "loss": "저장 후 응답이 끊김",
+        "retry": "같은 요청을 다시 보냄",
+        "reuse": "조건에 맞는 기존 예약을 돌려줌",
+        "link": "기존 예약 ID로 두 기록을 연결",
+        "progress": "확인할 항목",
+        "before": "보강 전",
+        "after": "보강 후",
+        "check": "예약 요청이 겹칠 때",
+        "call": "예약 저장을 요청했는지",
+        "commit": "요청 결과와 DB에 남은 예약",
+        "fees": "환불",
+        "invoked": "환불을 요청했는지",
+        "records": "DB에 남은 환불 기록",
+        "boundary": "일부 외부 서비스와 알림은 테스트용으로 대신함",
+        "sent": "성공",
+        "failure": "실패",
+        "pending": "미발송",
+        "returned": "다시 보낼 목록",
+        "stop": "처음 실패한 알림에서 발송을 멈춤",
+        "retryGroup": "실패한 알림과 아직 보내지 않은 알림만 다시 시도"
+      },
+      "caseCompanyId": "simpatico"
     }
   },
   "en": {
     "profile": {
-      "eyebrow": "SOFTWARE ENGINEER · SINCE 2022",
       "name": "Yoel Jang",
       "role": "Software Engineer",
       "email": "hoheho18@gmail.com",
-      "headline": "I trace how data moves to make products more consistent and reliable.",
-      "intro": "I have built and operated commercial software since 2022. I started with Flutter apps and expanded into Java and Spring Boot backends and React and TypeScript web applications.",
       "links": [
         {
           "label": "GitHub",
@@ -544,168 +475,111 @@
         "website": "https://clify.co.kr/",
         "role": "Software Engineer",
         "period": "2025.04 — Present",
-        "summary": "I develop and operate a counseling and assessment platform. I contributed to the initial counseling-center APIs in Java and Spring Boot, then worked on booking integration, access rules, receipts, and refunds.",
-        "caseStudies": [
+        "summary": "I worked on the servers, websites, and app for Clify, a counseling and assessment service.",
+        "id": "simpatico",
+        "work": [
           {
             "id": "center-api",
-            "title": "Counseling-center operations APIs",
-            "summary": "I contributed to the initial login, scheduling, record, and receipt APIs. Later I refined account-level access and receipt handling based on the amounts originally deducted."
+            "title": "Counseling center tools",
+            "summary": "I helped build the first sign-in, scheduling, counseling records, and billing features in Spring Boot. I updated billing to use the amount actually deducted and kept access within each account’s allowed centers."
           },
           {
             "id": "connect",
             "title": "Clify Connect booking website",
-            "summary": "I connected counselor selection, booking, rescheduling, and cancellation to React screens and Spring APIs. I surfaced center-specific instructions and change rules, and deployed the site with AWS Amplify."
+            "summary": "I built React and TypeScript screens to choose a service and counselor, book, reschedule, and cancel. I added each center’s instructions and rescheduling rules and deployed the site with AWS Amplify."
           },
           {
             "id": "assessments",
-            "title": "Contract-specific online assessments",
-            "summary": "I connected contract-specific assessment selection and order to response saving, results, and counseling bookings. I implemented the scoring rules provided by R&D and tested boundary values."
+            "title": "Online assessments",
+            "summary": "I built a website that shows the assessments for each contract in order, saves answers, and links results to counseling bookings. I used the research team’s scoring rules and tested how they behave at score cutoffs."
+          },
+          {
+            "id": "reporting",
+            "title": "Assessment reports for admins",
+            "summary": "I grouped results by the team each person belonged to on their assessment date and counted eligible people on the last day of the reporting period. I hid results for teams with too few participants."
+          },
+          {
+            "id": "fav",
+            "title": "FAV kiosk",
+            "summary": "The kiosk uses Flutter for the camera, microphone, and speech features and React for assessment screens. I made it check for a new web version only while idle and reload when needed, without interrupting an assessment."
+          },
+          {
+            "id": "clify-app",
+            "title": "Flutter app maintenance",
+            "summary": "I simplified the app structure, worked on Android and iOS integrations, and fixed measurement errors. After reviewing GA4 and production data, I proposed tracking payment attempts and failures separately to tell failures from abandonment."
           },
           {
             "id": "delivery",
-            "title": "Automating Android and iOS releases",
-            "summary": "I automated Android and iOS builds, store uploads, and iOS code signing with Fastlane, then wired the same release process into Codemagic so the team could run it without setting up each workstation."
+            "title": "App and server releases",
+            "summary": "I used Fastlane and Codemagic to automate Android and iOS builds, store uploads, and iOS signing. I improved AWS deployment alerts and made the counseling center server return to the previous version if it failed its post-deploy health check."
           }
-        ],
-        "highlights": [
-          "I removed overlapping layers and simplified the Flutter app’s package structure. I examined GA4 and BigQuery events to find drop-offs and recurring errors, then added tracking for selected failure reasons."
-        ],
-        "skills": [
-          "Java",
-          "Spring Boot",
-          "PostgreSQL",
-          "SQL",
-          "Flutter",
-          "Dart",
-          "Kotlin",
-          "Swift",
-          "React",
-          "TypeScript",
-          "Playwright",
-          "GitHub Actions",
-          "Fastlane",
-          "Sentry",
-          "Codemagic"
-        ],
-        "responsibilities": [
-          {
-            "area": "Backend",
-            "description": "Connected center schedules to app bookings and implemented rules for center operations and assessment reporting."
-          },
-          {
-            "area": "Web",
-            "description": "Built customer-facing booking and assessment websites and admin screens in React and TypeScript."
-          },
-          {
-            "area": "Mobile",
-            "description": "Improved Flutter features and app structure, handled Android and iOS releases and native integrations, and fixed measurement errors."
-          },
-          {
-            "area": "Reliability",
-            "description": "I wired database-backed regression tests into CI. In the existing AWS pipeline, I improved deployment notifications and added a way to restore the previous image when the counseling center backend failed a health check."
-          }
-        ],
-        "id": "simpatico"
+        ]
       },
       {
         "company": "Seoul Exchange",
         "website": "https://www.seoulexchange.kr/",
         "role": "Software Engineer",
         "period": "2024.04 — 2025.04",
-        "summary": "I took over and maintained a Flutter app for trading unlisted stocks. While keeping it running, I worked on a separate replacement app.",
-        "caseStudies": [
+        "summary": "I maintained the live app for trading unlisted stocks and built a separate Flutter app through pre-release testing.",
+        "id": "seoul-exchange",
+        "work": [
           {
             "id": "seoul-exchange",
-            "title": "Rebuilding the Flutter app separately",
-            "summary": "In the pre-release Flutter rebuild, I redesigned shared routing and screen state. I tied resource initialization to entering each screen so fewer resources were created for screens users had not opened."
-          }
-        ],
-        "highlights": [],
-        "skills": [
-          "Flutter",
-          "Dart",
-          "Bloc",
-          "WebSocket",
-          "MethodChannel",
-          "Sentry",
-          "Fastlane"
-        ],
-        "responsibilities": [
-          {
-            "area": "Mobile",
-            "description": "Maintained brokerage WebView authentication, the Channel Talk native SDK, and live quotes. I added reconnection and refreshed quotes when the app returned to the foreground."
+            "title": "Comparing memory use in the new app",
+            "summary": "I reworked the pre-release Flutter app to load what each screen needed when it opened. After signing in and opening the home screen on the same Android device, the new app used less memory than the live app."
           },
           {
-            "area": "Collaboration & Delivery",
-            "description": "In a two-developer team, I built the foundations and shared features and handled task division, code review, and documentation. I automated iOS signing and releases with Fastlane and match."
+            "id": "seoul-live-app",
+            "title": "Sign-in and live stock prices",
+            "summary": "I improved the in-app brokerage sign-in and Channel Talk integration. I made the app reconnect if the live price feed dropped and refresh prices when users returned."
+          },
+          {
+            "id": "seoul-delivery",
+            "title": "Team work and iOS releases",
+            "summary": "I split development with another developer, built shared features, reviewed code, and wrote documentation. I used Fastlane and match to automate iOS signing and releases."
           }
-        ],
-        "id": "seoul-exchange"
+        ]
       },
       {
         "company": "DOZN",
         "website": "https://www.dozn.co.kr/",
         "role": "Software Engineer",
         "period": "2022.01 — 2024.04",
-        "summary": "I built a Flutter app for an apartment management service with a senior developer. After its September 2022 launch, I handled features, store releases, and operations.",
-        "caseStudies": [
+        "summary": "I helped move an apartment management service to Flutter. Later I split the work with a new teammate and led app and web development, releases, and operations.",
+        "id": "dozn",
+        "work": [
           {
             "id": "dozn-app",
-            "title": "Moving to Flutter and launching",
-            "summary": "I replaced the React Native app with Flutter. After launch, I continued improving core flows such as verification and direct debit and handling operational issues."
+            "title": "Moving the apartment app to Flutter",
+            "summary": "I worked with a senior developer to move the React Native app to Flutter and launched it in September 2022. I built address registration, household verification, voting, and setting up, changing, and canceling direct debit with bank account and ARS phone verification."
           },
           {
             "id": "dozn-backoffice",
-            "title": "Simplifying the back office",
-            "summary": "The layers were costly to maintain for the size of the team and the frequency of changes. I removed the unused domain layer and abstractions and deployed the simplified structure."
-          }
-        ],
-        "highlights": [
-          "I set up Firebase Analytics and Crashlytics, connected error alerts to Slack, and automated repetitive releases with Fastlane."
-        ],
-        "skills": [
-          "Flutter",
-          "Dart",
-          "Bloc",
-          "Riverpod",
-          "GraphQL",
-          "Firebase",
-          "Fastlane"
-        ],
-        "responsibilities": [
-          {
-            "area": "Mobile",
-            "description": "Implemented residence setup, household verification, voting, and the flows for setting up, changing, and canceling direct debits with bank-account and ARS authentication."
+            "title": "Property management tools and mobile voting",
+            "summary": "I built management tools in Flutter Web and let residents vote from their phones without installing the app. After release, I removed layers of code the team no longer needed so changes involved fewer parts of the system."
           },
           {
-            "area": "Web",
-            "description": "Built the initial Flutter Web back office and its core features. I also implemented mobile web voting for people who had not installed the app."
+            "id": "dozn-delivery",
+            "title": "Error alerts and releases",
+            "summary": "I set up Firebase Analytics and Crashlytics to track app use and errors. I sent error alerts to Slack and automated app releases with Fastlane."
           }
-        ],
-        "id": "dozn"
+        ]
       }
     ],
     "projects": [
       {
         "title": "Celebridog",
-        "subtitle": "A short-video community for dog owners",
-        "description": "Worked on mobile architecture, video editing, and performance for a dog-video social app operated for about a year. Another developer owned authentication, database, and storage setup.",
+        "subtitle": "Short videos about dogs",
+        "description": "I worked on the Flutter app, video editing, and a memory problem in the app. Another developer handled sign-in and data storage.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/celdog.webp",
           "alt": "Celebridog app feed",
           "width": 720,
           "height": 1561
         },
-        "metrics": [
-          {
-            "value": "10K+",
-            "label": "Service scale · downloads",
-            "scope": "service"
-          }
-        ],
         "highlights": [
-          "I downsampled images to match their display size and converted them to WebP.",
-          "I implemented on-device video trimming and encoding, then uploaded the resulting video."
+          "I loaded images at a size closer to how they appeared on screen and converted them to WebP.",
+          "I made the phone trim and prepare videos for upload."
         ],
         "skills": ["Flutter", "Datadog", "FFmpeg"],
         "links": [],
@@ -714,7 +588,7 @@
       {
         "title": "Tickie",
         "subtitle": "Dynamic Island timer",
-        "description": "I built a Flutter timer app with a planner and designer, connected Live Activities through Swift and MethodChannel, implemented authentication and data handling with Supabase, and shipped it to the store.",
+        "description": "I built a Flutter timer with a planner and designer. I used Swift to show the remaining time in Dynamic Island, added sign-in and storage with Supabase, and released the app.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/tickie.webp",
           "alt": "Tickie timer app",
@@ -730,13 +604,12 @@
         ],
         "links": [],
         "id": "tickie",
-        "metrics": [],
         "highlights": []
       },
       {
         "title": "Cafein",
-        "subtitle": "A map for finding cafés to work in",
-        "description": "A map for finding cafés suitable for work or study and checking how busy they are. I implemented app sign-in, map browsing, and reviews. The service has since shut down.",
+        "subtitle": "Cafés for working and studying",
+        "description": "Cafein helped people find cafés for work or study and check how busy they were. I built sign-in, map browsing, and reviews. The service has shut down.",
         "image": {
           "src": "https://assets.leeeeeoy.xyz/portfolio-v2/cafein.webp",
           "alt": "Cafein café map",
@@ -751,14 +624,13 @@
           }
         ],
         "id": "cafein",
-        "metrics": [],
         "highlights": []
       }
     ],
     "skillGroups": [
       {
-        "title": "Backend & Database",
-        "description": "Service APIs, SQL reporting, and data consistency",
+        "title": "Servers and databases",
+        "description": "Server APIs, reports, and checking that records agree",
         "items": [
           "Java",
           "Spring Boot",
@@ -770,17 +642,17 @@
       },
       {
         "title": "Web",
-        "description": "Customer booking and assessment sites and admin tools",
+        "description": "Booking, assessment, and management websites",
         "items": ["React", "TypeScript", "Vite", "Zustand"]
       },
       {
-        "title": "Mobile",
-        "description": "Flutter app development, operations, and native integrations",
+        "title": "Mobile apps",
+        "description": "Flutter apps and platform features on Android and iOS",
         "items": ["Flutter", "Dart", "Bloc", "Kotlin", "Swift", "MethodChannel"]
       },
       {
-        "title": "Infrastructure & Delivery",
-        "description": "Development and release pipelines, messaging, and hosting this site",
+        "title": "Development and releases",
+        "description": "Development setup, releases, message processing, and this site",
         "items": [
           "AWS",
           "AWS Lambda",
@@ -793,8 +665,8 @@
         ]
       },
       {
-        "title": "Testing & Monitoring",
-        "description": "Database integration tests, UI regression tests, and error monitoring",
+        "title": "Testing and error tracking",
+        "description": "Database and browser tests, and tracking errors",
         "items": [
           "Integration Testing",
           "Playwright",
@@ -813,7 +685,7 @@
       "lightTheme": "Switch to light theme",
       "contactLinks": "Contact and external links",
       "impactHeading": "Selected work and improvements",
-      "experienceHeading": "Experience and responsibilities",
+      "experienceHeading": "Experience",
       "projectsHeading": "Released projects",
       "skillsHeading": "Technologies in practice",
       "context": "Context & constraints",
@@ -827,7 +699,6 @@
       "projectDetails": "Project details",
       "website": "website",
       "flow": "flow",
-      "technologies": "technologies",
       "viewOn": "View on",
       "footerHeading": "Let’s make complex\nproblems simpler.",
       "privacyNote": "Visit counting and Microsoft Clarity run only with your consent.",
@@ -859,7 +730,7 @@
       "notesEmpty": "No notes published yet.",
       "engineeringDescription": "Investigations and solutions involving performance, architecture, platform constraints, and external integrations.",
       "decisionsDescription": "The reasoning behind priorities, technology choices, and product experiments.",
-      "metaDescription": "Yoel Jang’s software engineering portfolio, featuring backend, reliability, and product engineering case studies alongside Flutter app development and operations.",
+      "metaDescription": "Yoel Jang’s software engineering portfolio. See how I handled repeat bookings, checked stored records, and retried failed alerts.",
       "imageAlt": "Software engineer Yoel Jang overlooking a forest and pond",
       "navHome": "Home",
       "navPortfolio": "Portfolio",
@@ -896,145 +767,142 @@
       "recordUpdated": "Updated",
       "recordCode": "Code block",
       "recordTable": "Table",
-      "roleScope": "Responsibilities",
       "visitStats": "Site visits",
       "visitsToday": "Today",
       "visitsTotal": "Total"
     },
     "editorial": {
       "role": "Software Engineer | Backend & Product Engineering",
-      "focus": "I now work on data consistency, concurrency, and integrations between systems. I verify changes against real databases and carry business rules from the server through to product workflows and user interfaces.",
       "labels": {
-        "competencies": "Core strengths",
-        "selected": "Selected case studies",
-        "projects": "Additional projects",
+        "selected": "Case studies",
+        "projects": "Side projects",
         "skills": "Technologies",
         "contact": "Contact",
         "open": "Read case study",
         "close": "Close details",
-        "companyCases": "Related work",
-        "background": "Context and problem",
-        "implementation": "Implementation",
-        "verification": "Verification",
-        "contribution": "My contribution",
-        "limits": "Open questions",
-        "projectScale": "Service scale",
+        "background": "Context",
+        "implementation": "How it works",
+        "verification": "What I checked",
+        "contribution": "Role",
+        "limits": "Test scope",
         "lab": "Technical experiments and what they revealed.",
         "writing": "Notes on everyday life and experiences.",
-        "empty": "No public posts"
+        "empty": "No public posts",
+        "observed": "Result",
+        "mine": "Contribution",
+        "issue": "Problem",
+        "mock": "Illustration",
+        "compare": "Before and after",
+        "figureNotes": "How to read the example"
       },
-      "competencies": [
-        {
-          "title": "Backend Engineering",
-          "description": "I turn business rules into APIs and database behavior, including what happens when requests compete or cross service boundaries."
-        },
-        {
-          "title": "Software Reliability",
-          "description": "I check responses and stored outcomes against real databases and run repeatable checks in CI."
-        },
-        {
-          "title": "Product Engineering",
-          "description": "I bring booking, assessment, and reporting rules into the screens people use, drawing on my experience operating mobile apps."
-        }
-      ],
       "cases": [
         {
           "id": "booking",
-          "title": "Cross-server booking consistency and concurrency",
-          "summary": "I made it possible to recover an existing booking after a lost response and protect booking and refund state when cancellations and reschedules overlap.",
-          "background": "Separate services sent and stored booking requests. Retrying after a lost response could create a duplicate. A cancellation and a reschedule could also compete, so the already confirmed state had to be preserved.",
-          "implementation": "On a repeated creation request, the services reused an eligible existing booking. Cleanup checked current state before removing an unlinked booking. I aligned the lock order for records that could be updated concurrently and re-read state under lock to protect confirmed cancellations and prevent an extra refund.",
-          "verification": "Selected retry and cleanup tests confirmed that the booking ID was reused and linked bookings survived cleanup. Cancellation race tests checked that the booking stayed canceled and that only one points refund was recorded in the tested conditions.",
-          "contribution": "I implemented the initial booking integration APIs and record linking within the existing services and state rules. I later improved retries, unlinked booking cleanup, and cancellation races.",
-          "limits": "Broader recovery behavior still needs separate verification.",
+          "title": "Preventing duplicate bookings",
+          "summary": "I made retries reuse a matching booking and made the server check the booking again when cancellation and rescheduling overlapped.",
+          "background": "One server requested the booking and a separate server saved it. If the response never came back, the first server could not tell if the booking had saved. When a change and a cancellation reached the same booking, their order mattered too.",
+          "implementation": "A repeat request returned a matching booking. Before cleaning up an unlinked booking, the server checked whether it had already been linked. Cancellation and rescheduling locked database records in the same order, then checked the latest booking status before updating it.",
+          "verification": "Tests checked that retries returned the existing booking ID and cleanup kept records that were already linked. In the cases tested, rescheduling left the confirmed cancellation in place and the database kept one points refund record.",
+          "contribution": "I built the API that links bookings across the two servers. I updated what happens when a create request repeats, a booking still needs linking, or a cancellation overlaps with a time change.",
+          "limits": "I checked each server in tests with PostgreSQL. I did not test an actual retry between the two servers or the full recovery process after an outage.",
           "example": {
-            "title": "Example · When the create response is lost",
+            "title": "When the booking saves but the response never arrives",
             "steps": [
               [
-                "Booking service",
-                "Saves the booking, but the requesting service does not receive the response."
+                "Save the booking",
+                "The booking saves, but the requesting server does not receive the response."
               ],
-              ["Requesting service", "Retries the same request."],
               [
-                "Reuse the booking",
-                "Find the eligible existing booking and link the records across the two services."
+                "Send the request again",
+                "The requesting server sends the same request again."
+              ],
+              [
+                "Use the existing booking",
+                "The server finds the matching booking and links the records."
               ]
             ]
-          }
+          },
+          "issue": "A booking could save even if the response never arrived. Retrying could create another booking, and a change to the booking time could overwrite a cancellation.",
+          "observed": "Retries reused an existing booking in tests. In the cases tested, a confirmed cancellation stayed in place and left one points refund record.",
+          "stack": "Spring Boot · PostgreSQL"
         },
         {
           "id": "quality",
-          "title": "PostgreSQL integration and fault testing",
-          "summary": "The improved tests caught stored-state faults the earlier tests missed and produced fewer false failures on equivalent query changes.",
-          "background": "A mock call alone cannot show how bookings or funds are recorded in the database. Some earlier tests also failed when the query changed without changing its result.",
-          "implementation": "I connected each backend’s tests to real PostgreSQL. The app backend tests call the service directly and check return values, domain errors, and final booking, payment, points, and refund records. The counseling center backend tests check both HTTP responses and final database state. CI runs scenarios that make booking, cancellation, and rescheduling requests compete.",
-          "verification": "In a comparison with selected injected faults, the improved tests detected stored-state errors the earlier tests missed. In a separate set of equivalent query changes, they failed less often when the results were unchanged.",
-          "contribution": "I improved the database test setup, added race scenarios and checks of final stored state, and compared the previous and updated tests against selected faults and equivalent query changes.",
-          "limits": "Some external API and notification calls used test doubles. Each suite verified behavior and final stored state within its own backend.",
+          "title": "Checking what the database saves",
+          "summary": "I connected tests for both servers to PostgreSQL and checked the booking and refund records left after requests overlapped.",
+          "background": "A request or a success response did not show whether the right booking status or amount was saved. Some tests also failed when a change to the way we looked up data left the results the same.",
+          "implementation": "App server tests ran the code directly and checked the returned values, errors, and saved bookings, payments, points, and refunds. Counseling center server tests checked the HTTP response and the database. CI reran tests where booking, cancellation, and time changes overlapped.",
+          "verification": "The updated tests caught storage errors the earlier tests missed when I introduced the same errors on purpose. In a separate comparison, tests failed less often when I changed how the data was looked up and kept the results the same.",
+          "contribution": "I connected each server’s tests to PostgreSQL and added checks for overlapping requests and what they saved. I compared both versions of the tests using the same errors.",
+          "limits": "The tests used stand-ins for some outside services and notifications. They checked each server’s behavior and what it saved in the database.",
           "example": {
-            "title": "What a booking conflict check can see",
+            "title": "What the tests check when bookings overlap",
             "steps": [
               [
-                "Mock-based check",
-                "See whether the booking or refund function was called."
+                "Before",
+                "Check whether the code asked to save the booking or issue the refund."
               ],
               [
-                "With real PostgreSQL",
-                "Check how the competing requests finished and which active booking and refund records remained."
+                "After",
+                "Check how the overlapping requests ended and which bookings and refunds stayed in the database."
               ]
             ]
-          }
-        },
-        {
-          "id": "reporting",
-          "title": "Point-in-time reporting and business rules",
-          "summary": "I separated team membership at assessment time from the eligible population at the end of a reporting period.",
-          "background": "People can change teams or leave after an assessment. Grouping past results by today’s roster changes the picture. Repeat assessments also make the number of measurements different from the eligible headcount.",
-          "implementation": "I queried team and employment history in SQL to group measurements by their original context and count eligible people at the end of the reporting period. Where an aggregate uses the latest result, it selects each person’s most recent measurement within the requested interval. The server masks values in reporting responses that require small-sample protection. I connected the reporting API to the admin interface.",
-          "verification": "Tests cover point-in-time headcounts and small-sample responses. The change also has a recorded full test run with PostgreSQL.",
-          "contribution": "I worked on point-in-time SQL aggregation, small-sample responses, and the link between the assessment report API and the admin interface.",
-          "limits": "Historical records without affiliation history follow a separate rule. Changes in usage or administrator decisions were outside the measurement scope.",
-          "example": {
-            "title": "Example · A team change during the reporting period",
-            "steps": [
-              [
-                "Assessment date",
-                "A fictional employee takes an assessment on Team A. The measurement is grouped by employment and team at that time."
-              ],
-              [
-                "End of the reporting period",
-                "If the employee has moved to Team B by this date, Team B includes them in its eligible headcount."
-              ]
-            ]
-          }
+          },
+          "issue": "A test could show that the code asked to save a booking or a refund and still miss a record saved incorrectly.",
+          "observed": "When I introduced selected errors on purpose, the updated tests caught problems the earlier tests had missed.",
+          "stack": "PostgreSQL · CI"
         },
         {
           "id": "fifo",
-          "title": "Partial failures in SQS FIFO batches",
-          "summary": "I excluded completed messages from the retry list so processing could resume from the first transient failure.",
-          "background": "Notification messages arrived in FIFO batches. Retrying the whole batch after a failure in the middle would also retry notifications that had already been sent.",
-          "implementation": "I stopped sending at the first transient failure and returned the failed message and its unprocessed successors. I linked the Lambda partial batch response to the SAM event source setting so later messages would stay behind it.",
-          "verification": "With a simulated sender, I checked that the retry list omitted completed messages and contained only the transient failure and the following unprocessed messages. I tested a non-retryable response separately.",
-          "contribution": "I updated the Lambda failure response and SAM configuration, and added tests with a simulated sender.",
-          "limits": "The queue can redeliver a message, and the sending service can lose its response after sending. Actual delivery rates were outside the measurement scope.",
+          "title": "Retrying alerts from the first failure",
+          "summary": "I stopped sending at the first temporary failure and retried only that alert and the ones still waiting to be sent.",
+          "background": "Alerts were handled in groups, in the order they arrived. A failure in the middle could send earlier alerts again or let a later alert go out before the failed one.",
+          "implementation": "I made Lambda stop at the first temporary failure. It returned the failed alert and the unsent alerts to SQS. I updated the SAM configuration so SQS could use the list to send only those alerts back for another try.",
+          "verification": "Tests with a simulated sender checked that the list contained the failed alert and the unsent ones after it. I also tested a sending error that another try would not fix.",
+          "contribution": "I changed the Lambda code that chooses which messages to retry and its SAM configuration. I added tests that check that sending stops at the first failure.",
+          "limits": "SQS can deliver the same message again, and an outside service may send an alert without sending a response. I did not measure actual delivery rates.",
           "example": {
-            "title": "Example · M1–M5 in the same FIFO sequence",
+            "title": "When the third alert fails",
             "steps": [
+              ["M1 · M2", "They were sent, so leave them off the retry list."],
               [
-                "M1 · M2",
-                "Sent successfully and excluded from the retry list."
+                "M3",
+                "Sending failed temporarily, so put this alert on the list."
               ],
-              ["M3", "Transient failure. Return it for retry."],
-              ["M4 · M5", "Sending was not attempted. Return both with M3."]
+              ["M4 · M5", "They have not been sent, so add them after M3."]
             ]
-          }
+          },
+          "issue": "Retrying a whole group after one alert failed could send earlier alerts again.",
+          "observed": "In tests with a simulated sender, alerts that had already gone out stayed off the retry list.",
+          "stack": "SQS FIFO · Lambda · SAM"
         }
       ],
-      "kiosk": {
-        "title": "FAV kiosk",
-        "subtitle": "Flutter shell · React web app",
-        "description": "The Flutter shell connected the WebView to camera, microphone, and speech features. React handled assessment selection and measurement screens. I added a web version check that runs on the idle screen and reloads only when needed, leaving active measurements uninterrupted."
-      }
+      "graphics": {
+        "requester": "Requesting server",
+        "store": "Booking service",
+        "request": "Request booking",
+        "loss": "Saved, but no response",
+        "retry": "Send the same request again",
+        "reuse": "Return the matching booking",
+        "link": "Link both records with the existing booking ID",
+        "progress": "What we check",
+        "before": "Before",
+        "after": "After",
+        "check": "Overlapping bookings",
+        "call": "Was the booking save requested?",
+        "commit": "Request results and bookings in the database",
+        "fees": "Refund",
+        "invoked": "Was a refund requested?",
+        "records": "Refund records in the database",
+        "boundary": "Some outside services and notifications were simulated",
+        "sent": "Sent",
+        "failure": "Failed",
+        "pending": "Unsent",
+        "returned": "Retry list",
+        "stop": "Stop sending at the first failure",
+        "retryGroup": "Retry only the failed alert and those still waiting"
+      },
+      "caseCompanyId": "simpatico"
     }
   }
 }
