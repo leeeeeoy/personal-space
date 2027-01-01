@@ -170,8 +170,8 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       }
       for (const {
         id,
-        issue,
-        summary,
+        decision,
+        reasoning,
         observed,
         stack,
         implementation,
@@ -181,14 +181,14 @@ test('language links, metadata, and rendered pages work in both languages', asyn
           .slice(storySection.indexOf(`id="${id}"`))
           .split('</article>')[0]
         const [overview, details] = article.split('<details')
-        for (const text of [issue, summary, observed]) {
-          assert.ok(
-            overview.includes(
-              renderToStaticMarkup(createElement('dd', null, text)),
-            ),
-            id,
-          )
-        }
+        const lead = renderToStaticMarkup(
+          createElement('p', { className: 'story-decision' }, decision),
+        )
+        const outcome = renderToStaticMarkup(
+          createElement('dd', null, observed),
+        )
+        assert.ok(overview.includes(lead), id)
+        assert.ok(overview.indexOf(outcome) > overview.indexOf(lead), id)
         assert.ok(
           overview.includes(
             `${localContent.experiences[0].company} · ${stack}`,
@@ -200,10 +200,18 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         assert.ok(
           !(id === 'booking' ? panel : adjacent).includes(figureCaption),
         )
-        for (const detail of [implementation, verification]) {
+        const reason = renderToStaticMarkup(
+          createElement('dd', null, reasoning),
+        )
+        assert.ok(panel.includes(reason), id)
+        for (const detail of [reasoning, implementation, verification]) {
           const proof = renderToStaticMarkup(createElement('dd', null, detail))
           assert.ok(storySection.includes(proof), id)
           assert.equal(portfolio.split(proof).length, 2, id)
+        }
+        if (id === 'fifo') {
+          assert.match(panel, /<strong>M1<\/strong>.*<strong>M5<\/strong>/)
+          assert.match(panel, /M3 · M4 · M5/)
         }
       }
       assert.doesNotMatch(projectsSection, /id="fav"|id="reporting"/)

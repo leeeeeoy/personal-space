@@ -23,48 +23,51 @@ for (const [language, { editorial }] of Object.entries(translations)) {
     const [booking, quality, fifo] = editorial.cases
     assert.match(
       booking.implementation,
-      /같은 순서로 DB 기록을 잠그|locked database records in the same order/,
-    )
-    assert.match(booking.verification, /기존 예약 ID|existing booking ID/)
-    assert.match(
-      booking.verification,
-      /이미 연결된 예약이 남|cleanup kept records that were already linked/,
+      /DB 기록을 정해진 순서로 잠근|locked the database records in a fixed order/,
     )
     assert.match(
       booking.verification,
-      /확정된 취소가 유지|left the confirmed cancellation in place/,
+      /두 서버를 띄운 로컬 환경|local test with both servers/,
     )
     assert.match(
       booking.verification,
-      /포인트 환불 기록도 한 건|one points refund record/,
+      /연결된 예약이 남|cleanup kept linked bookings/,
     )
-    assert.match(booking.limits, /장애에서 복구|full recovery process/)
-    assert.match(quality.summary, /PostgreSQL/)
+    assert.match(
+      booking.verification,
+      /취소된 예약의 상태와 기존 일정이 유지|a canceled booking kept its status and original time/,
+    )
+    assert.match(
+      booking.verification,
+      /포인트 환불 기록도 한 건|a single points refund recorded/,
+    )
+    assert.match(booking.limits, /서버 재시작|server restart/)
+    assert.match(quality.decision, /PostgreSQL/)
     assert.match(
       quality.implementation,
       /앱 서버.*상담센터 서버.*HTTP|App server.*Counseling center server.*HTTP/,
     )
     assert.match(quality.implementation, /CI/)
     assert.doesNotMatch(quality.implementation, /\b(?:V2|CMS)\b/)
-    assert.match(quality.limits, /테스트용으로 대신|stand-ins/)
+    assert.match(quality.limits, /테스트용으로 대신|simulated responses/)
     assert.match(
       quality.verification,
-      /이전 테스트가 놓친 저장 오류|caught storage errors the earlier tests missed/,
-    )
-    assert.match(
-      quality.verification,
-      /불필요한 실패가 줄|tests failed less often/,
+      /이전에 놓친 저장 오류|caught storage errors the earlier tests missed/,
     )
     assert.match(
       quality.verification,
-      /같은 결과를 돌려주는 조회 방식|kept the results the same/,
+      /불필요한 실패도 줄|fewer false failures/,
     )
-    assert.deepEqual(
-      fifo.example.steps.map(([label]) => label),
-      ['M1 · M2', 'M3', 'M4 · M5'],
+    assert.match(
+      quality.verification,
+      /결과가 같은 조회 변경|query returned the same result/,
     )
+    assert.match(fifo.verification, /개발 큐|development queue/)
     assert.match(fifo.implementation, /SAM/)
-    assert.match(fifo.limits, /다시 전달|deliver the same message again/)
+    assert.match(
+      fifo.limits,
+      /같은 알림이 다시 나갈|the alert can still be sent again/,
+    )
   })
 }
 
