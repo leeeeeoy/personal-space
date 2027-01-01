@@ -121,6 +121,43 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.organic-stage::before {
+  position: absolute;
+  inset: 8%;
+  color: var(--metal);
+  opacity: 0.46;
+  pointer-events: none;
+  --stage-rule: linear-gradient(currentColor, currentColor);
+  background-image:
+    var(--stage-rule), var(--stage-rule), var(--stage-rule), var(--stage-rule),
+    var(--stage-rule), var(--stage-rule), var(--stage-rule), var(--stage-rule),
+    var(--stage-rule), var(--stage-rule);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center top,
+    center bottom;
+  background-size:
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    1px 7px,
+    1px 7px;
+  background-repeat: no-repeat;
+  content: '';
+}
+
 .organic-stage img,
 .organic-stage canvas {
   position: absolute;
@@ -296,5 +333,28 @@
 
   .organic-stage[data-painted] img {
     visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-cta span,
+  .home-jump span {
+    transition: transform var(--feedback) var(--ease-out);
+  }
+
+  .home-space-arrow {
+    transition:
+      background-color 170ms ease-out,
+      color 170ms ease-out,
+      transform var(--feedback) var(--ease-out);
+  }
+
+  .home-cta:is(:hover, :focus-visible) span,
+  .home-space:is(:hover, :focus-visible) .home-space-arrow {
+    transform: translateX(3px);
+  }
+
+  .home-jump:is(:hover, :focus-visible) span {
+    transform: translateY(3px);
   }
 }

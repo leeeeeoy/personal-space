@@ -135,8 +135,8 @@ export function SiteHeader({
 export function PortfolioNav() {
   return (
     <nav className="portfolio-nav" aria-label={ui.portfolioNavigation}>
-      <a href="#stories">{content.editorial.labels.selected}</a>
       <a href="#experience">{ui.experienceNav}</a>
+      <a href="#stories">{content.editorial.labels.selected}</a>
       <a href="#projects">{ui.projectsNav}</a>
       <a href="#skills">{ui.skillsNav}</a>
       <a href="#contact">{content.editorial.labels.contact}</a>

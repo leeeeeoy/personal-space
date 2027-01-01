@@ -24,7 +24,7 @@ test('both languages keep the same content structure, facts, and public links', 
     } else if (typeof ko === 'string') {
       assert.ok(en.trim(), path)
       assert.doesNotMatch(en, /[가-힣]/, path)
-      // Existing English labels, metrics, URLs, and technology names stay intact.
+      // Shared labels, URLs, and technology names stay intact.
       if (!/[가-힣]/.test(ko)) assert.equal(en, ko, path)
     } else assert.equal(en, ko, path)
   }
@@ -35,8 +35,8 @@ test('both languages keep the same content structure, facts, and public links', 
     /01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,
   )
   assert.match(
-    translations.en.experiences[1].caseStudies[0].summary,
-    /pre-release Flutter rebuild/,
+    translations.en.experiences[1].work[0].summary,
+    /pre-release Flutter app/,
   )
 })
 
@@ -113,7 +113,6 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       )
       const sections = [
         'top',
-        'competencies-title',
         'stories',
         'experience',
         'projects',
@@ -122,36 +121,84 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       assert.ok(
         sections.every((position, i) => position > (sections[i - 1] ?? -1)),
       )
-      assert.doesNotMatch(experienceSection, /<details/)
+      const intro = portfolio.slice(startOf('top'), startOf('stories'))
+      assert.ok(intro.includes(localContent.profile.name))
+      assert.ok(intro.includes(localContent.profile.role))
+      assert.doesNotMatch(
+        intro,
+        /상용 소프트웨어|commercial software|백엔드|backend/i,
+      )
+      assert.equal(
+        intro.match(/<nav[^>]*><a href="([^"]+)"/)?.[1],
+        '#experience',
+      )
       assert.deepEqual(
         [...storySection.matchAll(/id="([^"]+)" data-case-anchor/g)].map(
           ([, id]) => id,
         ),
-        ['booking', 'quality', 'reporting', 'fifo'],
+        ['booking', 'quality', 'fifo'],
       )
+      assert.doesNotMatch(experienceSection, /data-case-anchor|<details/)
+      assert.doesNotMatch(experienceSection, /href="#(?:booking|quality|fifo)"/)
       assert.equal(
         (storySection.match(/<details class="case-disclosure">/g) ?? []).length,
-        4,
+        3,
       )
-      assert.doesNotMatch(storySection, /<details[^>]*open/)
-      for (const experience of localContent.experiences) {
-        assert.ok(experienceSection.includes(experience.company))
-        for (const { id, summary } of experience.caseStudies) {
-          assert.ok(experienceSection.includes(`id="${id}"`))
+      assert.doesNotMatch(portfolio, /<details[^>]*open/)
+      const companies = experienceSection
+        .split('<article class="editorial-company">')
+        .slice(1)
+      assert.equal(companies.length, localContent.experiences.length)
+      for (const [index, experience] of localContent.experiences.entries()) {
+        const company = companies[index]
+        assert.ok(company.includes(experience.company))
+        for (const { id, title, summary } of experience.work) {
+          assert.match(company, new RegExp(`id="${id}"`))
           assert.ok(
-            experienceSection.includes(
+            company.includes(
+              renderToStaticMarkup(
+                createElement('h4', { id: `${id}-title` }, title),
+              ),
+            ),
+          )
+          assert.ok(
+            company.includes(
               renderToStaticMarkup(createElement('p', null, summary)),
             ),
           )
         }
       }
-      for (const { id, summary, implementation, verification } of localContent
-        .editorial.cases) {
-        assert.ok(experienceSection.includes(`href="#${id}"`))
+      for (const {
+        id,
+        issue,
+        summary,
+        observed,
+        stack,
+        implementation,
+        verification,
+      } of localContent.editorial.cases) {
+        const article = storySection
+          .slice(storySection.indexOf(`id="${id}"`))
+          .split('</article>')[0]
+        const [overview, details] = article.split('<details')
+        for (const text of [issue, summary, observed]) {
+          assert.ok(
+            overview.includes(
+              renderToStaticMarkup(createElement('dd', null, text)),
+            ),
+            id,
+          )
+        }
         assert.ok(
-          storySection.includes(
-            renderToStaticMarkup(createElement('p', null, summary)),
+          overview.includes(
+            `${localContent.experiences[0].company} · ${stack}`,
           ),
+        )
+        const [panel, adjacent] = details.split('</details>')
+        const figureCaption = `id="${id}-example"`
+        assert.ok((id === 'booking' ? adjacent : panel).includes(figureCaption))
+        assert.ok(
+          !(id === 'booking' ? panel : adjacent).includes(figureCaption),
         )
         for (const detail of [implementation, verification]) {
           const proof = renderToStaticMarkup(createElement('dd', null, detail))
@@ -159,7 +206,7 @@ test('language links, metadata, and rendered pages work in both languages', asyn
           assert.equal(portfolio.split(proof).length, 2, id)
         }
       }
-      assert.match(projectsSection, /id="fav"/)
+      assert.doesNotMatch(projectsSection, /id="fav"|id="reporting"/)
       assert.match(projectsSection, /id="celebridog"/)
       assert.equal(
         (projectsSection.match(/<img[^>]+celebridog[^>]+>/gi) ?? []).length,
@@ -301,21 +348,6 @@ test('language links, metadata, and rendered pages work in both languages', asyn
               `aria-label="${translations[language].ui.portfolioNavigation}"`,
             ),
           )
-          for (const experience of translations[language].experiences) {
-            for (const { area, description } of experience.responsibilities) {
-              assert.ok(
-                rendered.includes(
-                  renderToStaticMarkup(createElement('dt', null, area)),
-                ),
-                'Responsibilities must render in the current language',
-              )
-              assert.ok(
-                rendered.includes(
-                  renderToStaticMarkup(createElement('dd', null, description)),
-                ),
-              )
-            }
-          }
         } else {
           assert.doesNotMatch(rendered, /class="portfolio-editorial"/, path)
         }
