@@ -75,7 +75,7 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
     assert.ok(locale.experiences.some(({ id }) => id === caseCompanyId))
     assert.equal(new Set(cases.map(({ id }) => id)).size, cases.length)
     for (const story of cases) {
-      for (const key of ['issue', 'summary', 'observed', 'stack']) {
+      for (const key of ['decision', 'reasoning', 'observed', 'stack']) {
         assert.ok(story[key].trim(), story.id + '.' + key)
       }
     }

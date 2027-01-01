@@ -44,11 +44,9 @@ function StoryRow({
   onHashClick: MouseEventHandler<HTMLAnchorElement>
 }>) {
   const sections = [
-    [labels.background, story.background],
+    [labels.reasoning, story.reasoning],
     [labels.implementation, story.implementation],
-    [labels.verification, story.verification],
     [labels.contribution, story.contribution],
-    [labels.limits, story.limits],
   ]
   const figure = <CaseExample id={story.id} example={story.example} />
 
@@ -61,24 +59,19 @@ function StoryRow({
       aria-labelledby={`${story.id}-title`}
     >
       <div className="editorial-story-intro">
-        <p className="editorial-meta">
-          {caseCompany?.company} · {story.stack}
-        </p>
-        <h3 id={`${story.id}-title`}>{story.title}</h3>
-        <dl className="findings">
-          <div>
-            <dt>{labels.issue}</dt>
-            <dd>{story.issue}</dd>
-          </div>
-          <div>
-            <dt>{labels.mine}</dt>
-            <dd>{story.summary}</dd>
-          </div>
-          <div>
+        <header>
+          <p className="editorial-meta">
+            {caseCompany?.company} · {story.stack}
+          </p>
+          <h3 id={`${story.id}-title`}>{story.title}</h3>
+        </header>
+        <div className="story-overview">
+          <p className="story-decision">{story.decision}</p>
+          <dl className="story-result">
             <dt>{labels.observed}</dt>
             <dd>{story.observed}</dd>
-          </div>
-        </dl>
+          </dl>
+        </div>
       </div>
       <details className="case-disclosure">
         <summary>
@@ -87,7 +80,6 @@ function StoryRow({
           <span className="detail-close">{labels.close}</span>
         </summary>
         <div className="case-panel">
-          {foldFigure && figure}
           <div className="story-body">
             <dl className="story-copy">
               {sections.map(([label, value]) => (
@@ -97,16 +89,18 @@ function StoryRow({
                 </div>
               ))}
             </dl>
-            <div className="case-notes">
-              <h4 className="visually-hidden">{labels.figureNotes}</h4>
-              <ol aria-labelledby={`${story.id}-example`}>
-                {story.example.steps.map(([label, text]) => (
-                  <li key={label}>
-                    <strong>{label}</strong>
-                    <p>{text}</p>
-                  </li>
-                ))}
-              </ol>
+            <div className="story-support">
+              <dl className="story-copy">
+                <div>
+                  <dt>{labels.verification}</dt>
+                  <dd>{story.verification}</dd>
+                </div>
+                <div>
+                  <dt>{labels.limits}</dt>
+                  <dd>{story.limits}</dd>
+                </div>
+              </dl>
+              {foldFigure && figure}
             </div>
           </div>
           <nav className="story-navigation" aria-label={story.title}>

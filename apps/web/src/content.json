@@ -330,95 +330,63 @@
         "contact": "연락처",
         "open": "사례 읽기",
         "close": "접기",
-        "background": "배경",
         "implementation": "바꾼 방법",
-        "verification": "확인한 내용",
-        "contribution": "역할",
+        "verification": "검증",
+        "contribution": "기여",
         "limits": "확인 범위",
         "lab": "질문을 실험으로 확인하는 기술 기록입니다.",
         "writing": "일상의 경험과 생각을 돌아보는 공간입니다.",
         "empty": "공개 글 없음",
-        "observed": "결과",
-        "mine": "기여",
-        "issue": "문제",
+        "observed": "확인 결과",
         "mock": "설명용 예시",
         "compare": "테스트 전후",
-        "figureNotes": "예시 설명"
+        "reasoning": "판단 근거"
       },
       "cases": [
         {
           "id": "booking",
-          "title": "같은 예약이 두 번 생기지 않도록",
-          "summary": "같은 요청이 다시 오면 조건에 맞는 기존 예약을 사용하고, 일정 변경과 취소가 겹칠 때는 예약 상태를 다시 확인하도록 했습니다.",
-          "background": "예약을 요청하는 서버와 저장하는 서버가 따로 있었습니다. 응답이 오지 않으면 요청한 서버는 예약이 저장됐는지 알 수 없었습니다. 취소와 일정 변경이 같은 예약을 동시에 바꾸려 할 때도 처리 순서가 중요했습니다.",
-          "implementation": "예약을 다시 요청받으면 조건에 맞는 기존 예약을 찾아 돌려줬습니다. 연결되지 않은 예약을 정리할 때는 이미 연결된 예약이 남도록 상태를 확인했습니다. 일정 변경과 취소는 같은 순서로 DB 기록을 잠그고, 잠근 뒤 예약 상태를 다시 확인한 다음 처리했습니다.",
-          "verification": "다시 요청했을 때 기존 예약 ID를 돌려주고, 정리 과정에서도 이미 연결된 예약이 남는 것을 확인했습니다. 취소와 일정 변경이 겹친 테스트에서는 확정된 취소가 유지됐고 포인트 환불 기록도 한 건만 남았습니다.",
-          "contribution": "두 서버의 예약 기록을 연결하는 API를 만들었습니다. 되풀이된 예약 요청과 연결되지 않은 예약을 정리하는 작업, 취소와 일정 변경이 겹치는 처리를 보완했습니다.",
-          "limits": "각 서버를 PostgreSQL에 연결한 테스트에서 확인했습니다. 실제 서버끼리 요청을 다시 보내는 상황이나 장애에서 복구되는 전체 과정은 확인하지 않았습니다.",
+          "title": "응답이 끊긴 예약 다시 처리하기",
+          "decision": "응답이 끊겨도 예약은 이미 저장됐을 수 있었습니다. 같은 회원이 같은 예약을 다시 요청하면 새로 만들기 전에 기존 예약부터 찾도록 했습니다.",
+          "observed": "두 서버를 띄운 로컬 테스트에서 기존 예약을 재사용했습니다.",
+          "reasoning": "앱 서버는 상담센터 서버의 응답을 받지 못하면 예약이 저장됐는지 알 수 없었습니다. 그대로 다시 요청하면 앞서 만든 예약과 겹쳐 거절될 수 있었습니다. 이름과 연락처가 같아도 다른 회원일 수 있어서, 기존 예약을 찾을 때는 회원과 예약 조건을 함께 확인했습니다.",
+          "implementation": "재요청에는 조건이 맞는 기존 예약을 돌려줬습니다. 뒤늦게 정리할 때는 앱 서버와 이미 연결된 예약을 남겼습니다. 취소와 일정 변경이 겹치는 경우에는 DB 기록을 정해진 순서로 잠근 뒤 상태를 다시 읽고, 이미 취소된 예약은 바꾸지 않았습니다.",
+          "contribution": "두 서버의 예약 기록을 연결하는 API를 만들고, 재요청·미연결 예약 정리·취소와 일정 변경이 겹치는 처리를 보완했습니다.",
+          "verification": "두 서버를 띄운 로컬 환경에서 응답을 지연시켜 기존 예약 재사용과 연결된 예약이 남는 것을 확인했습니다. 별도의 PostgreSQL 테스트에서는 이미 취소된 예약의 상태와 기존 일정이 유지됐고, 포인트 환불 기록도 한 건만 남았습니다.",
+          "limits": "응답 지연과 경합은 격리된 테스트에서 확인했습니다. 운영에서 같은 문제가 얼마나 줄었는지, 서버 재시작 뒤에도 남은 재시도가 복구되는지는 확인하지 않았습니다.",
+          "stack": "Spring Boot · PostgreSQL",
           "example": {
-            "title": "예약을 저장한 뒤 응답이 끊기면",
-            "steps": [
-              [
-                "예약 저장",
-                "예약은 저장됐지만 요청한 서버가 응답을 받지 못합니다."
-              ],
-              ["다시 요청", "요청한 서버에서 같은 요청을 다시 보냅니다."],
-              [
-                "기존 예약 사용",
-                "조건에 맞는 기존 예약을 찾아 두 서버의 기록을 연결합니다."
-              ]
-            ]
-          },
-          "issue": "예약이 저장됐어도 응답이 끊기면 같은 요청이 다시 올 수 있었습니다. 일정 변경이 취소와 겹치면 이미 취소된 예약을 다시 바꿀 수도 있었습니다.",
-          "observed": "테스트에서 재요청은 기존 예약으로 처리됐습니다. 취소가 이미 끝난 경우 취소 상태가 유지됐고 포인트 환불 기록도 한 건만 남았습니다.",
-          "stack": "Spring Boot · PostgreSQL"
+            "title": "예약을 저장한 뒤 응답이 끊기면"
+          }
         },
         {
           "id": "quality",
-          "title": "예약과 환불이 제대로 저장됐는지 확인",
-          "summary": "두 서버의 테스트를 PostgreSQL에 연결했습니다. 요청이 겹쳐도 예약과 환불 기록이 예상대로 남는지 확인하도록 했습니다.",
-          "background": "처리 요청이 들어오거나 성공 응답이 돌아와도 예약 상태나 금액이 잘못 저장될 수 있었습니다. 조회 결과가 그대로인데 데이터베이스에서 값을 읽는 방법만 바꿔도 실패하는 테스트가 있었습니다.",
-          "implementation": "앱 서버의 테스트에서는 기능을 직접 실행해 돌아온 값과 오류, 예약·결제·포인트·환불 기록을 확인했습니다. 상담센터 서버의 테스트에서는 HTTP 응답과 데이터베이스에 남은 내용을 함께 확인했습니다. 예약·취소·일정 변경이 겹치는 상황은 코드 검사 과정(CI)에서 반복 실행하도록 했습니다.",
-          "verification": "정해 둔 오류를 일부러 넣어 보니 이전 테스트가 놓친 저장 오류를 찾아냈습니다. 별도로 같은 결과를 돌려주는 조회 방식으로 바꿨을 때는 불필요한 실패가 줄었습니다.",
-          "contribution": "각 서버의 테스트를 실제 PostgreSQL에 연결하고, 요청이 겹친 뒤 남는 기록을 확인하는 테스트를 추가했습니다. 바꾸기 전과 후에 같은 오류를 넣어 결과를 비교했습니다.",
-          "limits": "일부 외부 서비스와 알림은 실제로 실행하지 않고 테스트용으로 대신했습니다. 각 서버의 동작과 데이터베이스에 남은 기록을 확인했습니다.",
+          "title": "예약·환불 기록까지 확인하는 테스트",
+          "decision": "성공 응답이 와도 예약 상태나 환불 금액이 잘못 저장될 수 있었습니다. 테스트가 응답과 PostgreSQL에 남은 기록을 함께 확인하도록 바꿨습니다.",
+          "observed": "같은 오류를 넣어 비교했을 때 이전 테스트가 놓친 문제를 찾았습니다.",
+          "reasoning": "기존 테스트에서는 저장을 요청했는지만 확인하거나 DB 응답을 미리 정해 둔 곳이 있었습니다. 그 방식으로는 실제 쿼리나 잠금에서 생기는 오류를 놓쳤습니다. 반대로 조회 결과가 같아도 내부에서 값을 읽는 방법이 바뀌면 테스트가 실패할 수 있었습니다.",
+          "implementation": "앱 서버에서는 겹친 요청의 응답과 예약 상태·포인트 기록을 확인했습니다. 상담센터 서버에서는 HTTP 응답과 실제 DB에 남은 예약·결제 기록을 함께 확인했습니다. 이런 경합 테스트를 각 서버의 CI에서 실행하도록 했습니다.",
+          "contribution": "두 서버의 테스트를 실제 PostgreSQL에 연결하고, 요청이 겹친 뒤 남는 기록을 확인하는 테스트를 추가했습니다.",
+          "verification": "바꾸기 전과 후에 같은 오류를 일부러 넣어 비교했습니다. 이전에 놓친 저장 오류를 찾아냈고, 결과가 같은 조회 변경에서 발생하던 불필요한 실패도 줄었습니다.",
+          "limits": "두 서버를 각각 검사했고, 일부 외부 서비스와 알림은 테스트용으로 대신했습니다. 이 결과는 테스트에 넣은 오류와 시나리오 범위에 해당합니다.",
+          "stack": "PostgreSQL · CI",
           "example": {
-            "title": "예약 요청이 겹칠 때 확인한 것",
-            "steps": [
-              [
-                "보강 전",
-                "예약을 저장하거나 환불하라는 요청이 들어갔는지 확인합니다."
-              ],
-              [
-                "보강 후",
-                "겹친 요청이 어떻게 끝났는지, 실제 데이터베이스에 어떤 예약과 환불이 남았는지 확인합니다."
-              ]
-            ]
-          },
-          "issue": "예약이나 환불 처리를 요청했다는 사실만 확인하면 데이터베이스에 잘못 저장된 기록을 놓칠 수 있었습니다.",
-          "observed": "일부러 저장 오류를 넣어 비교했더니, 바꾼 테스트가 이전에 놓친 오류를 찾아냈습니다.",
-          "stack": "PostgreSQL · CI"
+            "title": "예약 요청이 겹칠 때 확인한 것"
+          }
         },
         {
           "id": "fifo",
-          "title": "실패한 알림부터 다시 보내기",
-          "summary": "일시적으로 실패한 알림에서 발송을 멈췄습니다. 실패한 알림과 아직 보내지 않은 알림만 다시 처리하도록 했습니다.",
-          "background": "알림은 들어온 순서대로 한 묶음씩 처리했습니다. 중간 알림이 실패하면 앞서 보낸 알림을 다시 보내지 않으면서, 뒤쪽 알림이 먼저 나가지 않게 해야 했습니다.",
-          "implementation": "Lambda가 처음으로 일시 실패한 메시지에서 멈추고, 그 메시지와 아직 보내지 않은 메시지만 SQS에 돌려주도록 했습니다. SQS가 실패 목록을 받아 필요한 메시지만 다시 넘기도록 SAM 설정도 바꿨습니다.",
-          "verification": "알림을 실제로 보내지 않는 테스트에서 이미 보낸 항목이 빠지고, 실패한 항목과 그 뒤에 남은 항목만 돌아가는지 확인했습니다. 다시 시도해도 해결되지 않는 발송 오류도 따로 확인했습니다.",
-          "contribution": "다시 보낼 메시지를 고르는 Lambda 코드와 SAM 설정을 수정했습니다. 실패 지점에서 발송이 멈추는지 확인하는 테스트를 추가했습니다.",
-          "limits": "SQS가 같은 메시지를 다시 전달할 수 있고, 외부 서비스가 알림을 보낸 뒤 응답을 받지 못하는 경우도 있습니다. 실제 발송 성공률은 측정하지 않았습니다.",
+          "title": "보낸 알림은 빼고 순서는 지키기",
+          "decision": "실패한 건을 건너뛰면 알림 순서가 바뀝니다. 일시적으로 실패한 곳에서 멈추고, 이미 보낸 알림은 빼고 다시 처리하도록 했습니다.",
+          "observed": "모의 발송에서 성공한 알림이 재시도 목록에 들어가지 않았습니다.",
+          "reasoning": "기존에는 한 건만 실패해도 묶음 전체를 다시 받았습니다. 개발 환경에서는 잘못된 번호 하나와 묶인 정상 알림이 반복 발송됐습니다. 발송 순서를 지키기 위해 일시적으로 실패한 지점 뒤의 알림은 다음 시도까지 기다리게 했습니다.",
+          "implementation": "Lambda가 첫 일시 실패에서 멈추고, 실패 건과 아직 보내지 않은 항목의 목록을 반환하도록 했습니다. SQS가 그 항목만 다시 넘기도록 SAM 설정도 바꿨습니다. 번호 오류처럼 다시 보내도 해결되지 않는 거절은 로그에 따로 남겼습니다.",
+          "contribution": "Lambda의 재시도 판단과 SAM 설정을 바꾸고, 실패 지점에서 발송이 멈추는지 확인하는 테스트를 추가했습니다.",
+          "verification": "모의 발송에서 실패 건과 아직 보내지 않은 항목만 재시도 목록에 남는 것을 확인했습니다. 개발 큐에서는 잘못된 번호로 거절된 알림이 다시 처리되지 않는 것도 확인했습니다.",
+          "limits": "발송 서비스가 알림을 보낸 뒤 응답이 끊기면 같은 알림이 다시 나갈 수 있습니다. 운영에서 중복 발송이 얼마나 줄었는지는 측정하지 않았습니다.",
+          "stack": "SQS FIFO · Lambda · SAM",
           "example": {
-            "title": "세 번째 알림을 보내지 못하면",
-            "steps": [
-              ["M1 · M2", "이미 보냈으므로 다시 시도할 목록에서 뺍니다."],
-              ["M3", "일시적으로 실패해 다시 보낼 목록에 넣습니다."],
-              ["M4 · M5", "아직 보내지 않았으므로 M3과 함께 목록에 넣습니다."]
-            ]
-          },
-          "issue": "알림 묶음에서 하나가 실패해 전체를 다시 처리하면 이미 보낸 알림까지 다시 보낼 수 있었습니다.",
-          "observed": "알림을 실제로 보내지 않는 테스트에서, 발송이 끝난 알림은 다시 보낼 목록에 들어가지 않았습니다.",
-          "stack": "SQS FIFO · Lambda · SAM"
+            "title": "세 번째 알림을 보내지 못하면"
+          }
         }
       ],
       "graphics": {
@@ -780,101 +748,63 @@
         "contact": "Contact",
         "open": "Read case study",
         "close": "Close details",
-        "background": "Context",
         "implementation": "How it works",
-        "verification": "What I checked",
-        "contribution": "Role",
+        "verification": "Verification",
+        "contribution": "Contribution",
         "limits": "Test scope",
         "lab": "Technical experiments and what they revealed.",
         "writing": "Notes on everyday life and experiences.",
         "empty": "No public posts",
-        "observed": "Result",
-        "mine": "Contribution",
-        "issue": "Problem",
+        "observed": "Verified outcome",
         "mock": "Illustration",
         "compare": "Before and after",
-        "figureNotes": "How to read the example"
+        "reasoning": "Why this approach"
       },
       "cases": [
         {
           "id": "booking",
-          "title": "Preventing duplicate bookings",
-          "summary": "I made retries reuse a matching booking and made the server check the booking again when cancellation and rescheduling overlapped.",
-          "background": "One server requested the booking and a separate server saved it. If the response never came back, the first server could not tell if the booking had saved. When a change and a cancellation reached the same booking, their order mattered too.",
-          "implementation": "A repeat request returned a matching booking. Before cleaning up an unlinked booking, the server checked whether it had already been linked. Cancellation and rescheduling locked database records in the same order, then checked the latest booking status before updating it.",
-          "verification": "Tests checked that retries returned the existing booking ID and cleanup kept records that were already linked. In the cases tested, rescheduling left the confirmed cancellation in place and the database kept one points refund record.",
-          "contribution": "I built the API that links bookings across the two servers. I updated what happens when a create request repeats, a booking still needs linking, or a cancellation overlaps with a time change.",
-          "limits": "I checked each server in tests with PostgreSQL. I did not test an actual retry between the two servers or the full recovery process after an outage.",
+          "title": "Retrying a booking after a lost response",
+          "decision": "A booking could be saved even when no response came back. On a retry, I made the server look for the same member’s matching booking before creating a new one.",
+          "observed": "A local test with both servers reused the existing booking.",
+          "reasoning": "Without a reply from the counseling center server, the app server could not tell whether the booking had been saved. A repeat request could be rejected because it conflicted with the booking it had already created. Different members could share contact details, so the lookup checked both the member and the booking details.",
+          "implementation": "A retry returned the matching booking. Cleanup left bookings in place if they had already been linked to the app server. When cancellation and rescheduling overlapped, the code locked the database records in a fixed order, read the latest status, and left already canceled bookings alone.",
+          "contribution": "I built the API that links the booking records across the two servers and updated how they handle retries, cleanup, and changes that overlap with a cancellation.",
+          "verification": "I delayed a response in a local test with both servers and verified that the retry reused the existing booking and cleanup kept linked bookings. Separate PostgreSQL tests confirmed that a canceled booking kept its status and original time, with a single points refund recorded.",
+          "limits": "The delays and overlapping requests were tested in isolation. I did not measure how often the problem occurred in production after the change or verify that pending retries survived a server restart.",
+          "stack": "Spring Boot · PostgreSQL",
           "example": {
-            "title": "When the booking saves but the response never arrives",
-            "steps": [
-              [
-                "Save the booking",
-                "The booking saves, but the requesting server does not receive the response."
-              ],
-              [
-                "Send the request again",
-                "The requesting server sends the same request again."
-              ],
-              [
-                "Use the existing booking",
-                "The server finds the matching booking and links the records."
-              ]
-            ]
-          },
-          "issue": "A booking could save even if the response never arrived. Retrying could create another booking, and a change to the booking time could overwrite a cancellation.",
-          "observed": "Retries reused an existing booking in tests. In the cases tested, a confirmed cancellation stayed in place and left one points refund record.",
-          "stack": "Spring Boot · PostgreSQL"
+            "title": "When the booking saves but the response never arrives"
+          }
         },
         {
           "id": "quality",
-          "title": "Checking what the database saves",
-          "summary": "I connected tests for both servers to PostgreSQL and checked the booking and refund records left after requests overlapped.",
-          "background": "A request or a success response did not show whether the right booking status or amount was saved. Some tests also failed when a change to the way we looked up data left the results the same.",
-          "implementation": "App server tests ran the code directly and checked the returned values, errors, and saved bookings, payments, points, and refunds. Counseling center server tests checked the HTTP response and the database. CI reran tests where booking, cancellation, and time changes overlapped.",
-          "verification": "The updated tests caught storage errors the earlier tests missed when I introduced the same errors on purpose. In a separate comparison, tests failed less often when I changed how the data was looked up and kept the results the same.",
-          "contribution": "I connected each server’s tests to PostgreSQL and added checks for overlapping requests and what they saved. I compared both versions of the tests using the same errors.",
-          "limits": "The tests used stand-ins for some outside services and notifications. They checked each server’s behavior and what it saved in the database.",
+          "title": "Testing the saved booking and refund",
+          "decision": "A successful response could still leave the wrong booking status or refund amount in the database. I changed the tests to check the response and what PostgreSQL stored.",
+          "observed": "With the same errors introduced before and after, the updated tests caught errors the earlier tests missed.",
+          "reasoning": "Some tests checked whether the code asked to save a record or used a predetermined database response. That left gaps around real queries and locking. Other tests could fail when the query changed even though it returned the same result.",
+          "implementation": "App server tests checked the outcomes of overlapping requests, the booking status, and the points records. Counseling center server tests checked HTTP responses alongside saved booking and payment records. I added these tests to each server’s CI checks.",
+          "contribution": "I connected both servers’ tests to real PostgreSQL instances and added checks for the records left after overlapping requests.",
+          "verification": "I introduced the same errors before and after the change. The updated tests caught storage errors the earlier tests missed and reported fewer false failures when a rewritten query returned the same result.",
+          "limits": "The servers were tested separately, with simulated responses from some external services and notification systems. The results apply to the errors and scenarios in those tests.",
+          "stack": "PostgreSQL · CI",
           "example": {
-            "title": "What the tests check when bookings overlap",
-            "steps": [
-              [
-                "Before",
-                "Check whether the code asked to save the booking or issue the refund."
-              ],
-              [
-                "After",
-                "Check how the overlapping requests ended and which bookings and refunds stayed in the database."
-              ]
-            ]
-          },
-          "issue": "A test could show that the code asked to save a booking or a refund and still miss a record saved incorrectly.",
-          "observed": "When I introduced selected errors on purpose, the updated tests caught problems the earlier tests had missed.",
-          "stack": "PostgreSQL · CI"
+            "title": "What the tests check when bookings overlap"
+          }
         },
         {
           "id": "fifo",
-          "title": "Retrying alerts from the first failure",
-          "summary": "I stopped sending at the first temporary failure and retried only that alert and the ones still waiting to be sent.",
-          "background": "Alerts were handled in groups, in the order they arrived. A failure in the middle could send earlier alerts again or let a later alert go out before the failed one.",
-          "implementation": "I made Lambda stop at the first temporary failure. It returned the failed alert and the unsent alerts to SQS. I updated the SAM configuration so SQS could use the list to send only those alerts back for another try.",
-          "verification": "Tests with a simulated sender checked that the list contained the failed alert and the unsent ones after it. I also tested a sending error that another try would not fix.",
-          "contribution": "I changed the Lambda code that chooses which messages to retry and its SAM configuration. I added tests that check that sending stops at the first failure.",
-          "limits": "SQS can deliver the same message again, and an outside service may send an alert without sending a response. I did not measure actual delivery rates.",
+          "title": "Retrying alerts in order",
+          "decision": "Skipping a failed alert could let a later one go out first. I stopped at the first temporary failure and left already-sent alerts off the retry list.",
+          "observed": "In tests with a simulated sender, successful alerts stayed off the retry list.",
+          "reasoning": "A single failure used to cause the whole batch to be delivered again. In development, one invalid number caused a successful alert in the same batch to be sent repeatedly. I kept the alerts after a temporary failure waiting until the next attempt so they would not go out ahead of it.",
+          "implementation": "Lambda stopped at the first temporary failure and returned a list containing that alert and those still unsent. I updated the SAM configuration so SQS would redeliver only those items. Rejections that another attempt could not fix, such as an invalid number, were logged separately.",
+          "contribution": "I changed the Lambda retry logic and SAM configuration and added tests that verify sending stops at the first temporary failure.",
+          "verification": "Tests with a simulated sender verified that only the failed and unsent alerts went on the retry list. A development queue test also confirmed that an alert rejected for an invalid number was not retried.",
+          "limits": "If the notification service accepts an alert and the response is lost, the alert can still be sent again. I did not measure how much duplicate delivery changed in production.",
+          "stack": "SQS FIFO · Lambda · SAM",
           "example": {
-            "title": "When the third alert fails",
-            "steps": [
-              ["M1 · M2", "They were sent, so leave them off the retry list."],
-              [
-                "M3",
-                "Sending failed temporarily, so put this alert on the list."
-              ],
-              ["M4 · M5", "They have not been sent, so add them after M3."]
-            ]
-          },
-          "issue": "Retrying a whole group after one alert failed could send earlier alerts again.",
-          "observed": "In tests with a simulated sender, alerts that had already gone out stayed off the retry list.",
-          "stack": "SQS FIFO · Lambda · SAM"
+            "title": "When the third alert fails"
+          }
         }
       ],
       "graphics": {
@@ -888,7 +818,7 @@
         "progress": "What we check",
         "before": "Before",
         "after": "After",
-        "check": "Overlapping bookings",
+        "check": "Booking",
         "call": "Was the booking save requested?",
         "commit": "Request results and bookings in the database",
         "fees": "Refund",
