@@ -226,7 +226,7 @@ export default function PortfolioPage() {
       cancelAnimationFrame(frame)
       const target = document.getElementById(window.location.hash.slice(1))
       if (
-        !target?.hasAttribute('data-case-anchor') ||
+        target?.dataset.caseAnchor === undefined ||
         !root.current?.contains(target)
       )
         return

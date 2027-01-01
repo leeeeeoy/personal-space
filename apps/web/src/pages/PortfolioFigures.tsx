@@ -60,31 +60,43 @@ function TestComparison() {
 }
 
 function BatchResponse() {
-  const messages = ['M1', 'M2', 'M3', 'M4', 'M5']
+  const messages = [
+    ['M1', g.sent],
+    ['M2', g.sent],
+    ['M3', g.failure],
+    ['M4', g.pending],
+    ['M5', g.pending],
+  ]
   return (
     <div className="batch">
       <p>{g.stop}</p>
       <ol className="queue">
-        {messages.map((message, index) => (
+        {messages.map(([message, status]) => (
           <li key={message}>
             <strong>{message}</strong>
-            <span>
-              {index < 2 ? g.sent : index === 2 ? g.failure : g.pending}
-            </span>
+            <span>{status}</span>
           </li>
         ))}
       </ol>
       <div className="retry-group" aria-hidden="true" />
       <div className="returned">
         <span>{g.returned}</span>
-        <strong>{messages.slice(2).join(' · ')}</strong>
+        <strong>
+          {messages
+            .slice(2)
+            .map(([message]) => message)
+            .join(' · ')}
+        </strong>
       </div>
       <p className="diagram-result">{g.retryGroup}</p>
     </div>
   )
 }
 
-export function CaseExample({ id, example }: Pick<Story, 'id' | 'example'>) {
+export function CaseExample({
+  id,
+  example,
+}: Readonly<Pick<Story, 'id' | 'example'>>) {
   const comparison = id === 'quality'
   return (
     <figure className="case-figure" aria-labelledby={`${id}-example`}>

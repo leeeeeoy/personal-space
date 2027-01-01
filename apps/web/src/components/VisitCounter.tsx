@@ -20,11 +20,11 @@ export default function VisitCounter({
   if (!stats) return null
   const number = new Intl.NumberFormat(language)
   return (
-    <div className="visit-counter" role="group" aria-label={ui.visitStats}>
+    <section className="visit-counter" aria-label={ui.visitStats}>
       <p>
         {ui.visitsToday} <strong>{number.format(stats.today)}</strong> ·{' '}
         {ui.visitsTotal} <strong>{number.format(stats.total)}</strong>
       </p>
-    </div>
+    </section>
   )
 }

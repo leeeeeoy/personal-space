@@ -127,17 +127,33 @@
   color: var(--metal);
   opacity: 0.46;
   pointer-events: none;
-  background:
-    linear-gradient(currentColor, currentColor) left top / 15px 1px,
-    linear-gradient(currentColor, currentColor) left top / 1px 15px,
-    linear-gradient(currentColor, currentColor) right top / 15px 1px,
-    linear-gradient(currentColor, currentColor) right top / 1px 15px,
-    linear-gradient(currentColor, currentColor) left bottom / 15px 1px,
-    linear-gradient(currentColor, currentColor) left bottom / 1px 15px,
-    linear-gradient(currentColor, currentColor) right bottom / 15px 1px,
-    linear-gradient(currentColor, currentColor) right bottom / 1px 15px,
-    linear-gradient(currentColor, currentColor) center top / 1px 7px,
-    linear-gradient(currentColor, currentColor) center bottom / 1px 7px;
+  --stage-rule: linear-gradient(currentColor, currentColor);
+  background-image:
+    var(--stage-rule), var(--stage-rule), var(--stage-rule), var(--stage-rule),
+    var(--stage-rule), var(--stage-rule), var(--stage-rule), var(--stage-rule),
+    var(--stage-rule), var(--stage-rule);
+  background-position:
+    left top,
+    left top,
+    right top,
+    right top,
+    left bottom,
+    left bottom,
+    right bottom,
+    right bottom,
+    center top,
+    center bottom;
+  background-size:
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    15px 1px,
+    1px 15px,
+    1px 7px,
+    1px 7px;
   background-repeat: no-repeat;
   content: '';
 }
