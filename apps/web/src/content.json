@@ -59,6 +59,11 @@
             "summary": "앱 구조를 정리하고 Android·iOS 기능을 연결했습니다. 검사 중 발생한 측정 오류도 수정했습니다. GA4와 운영 데이터를 살펴보고, 결제 실패와 중도 이탈을 구분할 수 있도록 결제 시도와 실패를 따로 기록하자고 제안했습니다."
           },
           {
+            "id": "payment-retry",
+            "title": "결제 재시도의 멱등성",
+            "summary": "포인트나 이용권으로 검사 상품을 결제할 때, 서버에서 결제가 끝났어도 응답이 끊기면 앱에는 실패로 보일 수 있었습니다. 같은 화면에서 결제 버튼을 다시 누르면 앱이 같은 요청 번호를 보내도록 했습니다. 서버가 앞서 처리한 결제 결과를 돌려주므로 포인트나 이용권은 한 번만 차감됩니다. iOS 시뮬레이터와 로컬 서버 사이에서 응답을 끊어 이 동작을 확인했고, 서버 테스트에서는 새 요청 번호로 보낸 구매가 별도 결제로 처리되는 것도 확인했습니다."
+          },
+          {
             "id": "delivery",
             "title": "앱과 서버 배포",
             "summary": "Fastlane과 Codemagic으로 Android·iOS 앱 빌드와 스토어 업로드, iOS 서명을 자동화했습니다. AWS 배포 알림을 개선하고 상담센터 서버가 배포 후 상태 점검을 통과하지 못하면 이전 버전으로 돌아가도록 했습니다."
@@ -475,6 +480,11 @@
             "id": "clify-app",
             "title": "Flutter app maintenance",
             "summary": "I simplified the app structure, worked on Android and iOS integrations, and fixed measurement errors. After reviewing GA4 and production data, I proposed tracking payment attempts and failures separately to tell failures from abandonment."
+          },
+          {
+            "id": "payment-retry",
+            "title": "Idempotent payment retries",
+            "summary": "When someone paid for an assessment with points or a pass, a lost response could make the app show a failure even though the server had completed the payment. I made the app reuse the same request ID when someone tapped Pay again on the same screen. The server returns the original payment result, so the points or pass are only used once. I verified this by dropping responses between an iOS simulator and a local server. Server tests also confirmed that a purchase sent with a new request ID was processed as a separate payment."
           },
           {
             "id": "delivery",
