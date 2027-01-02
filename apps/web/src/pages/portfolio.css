@@ -217,15 +217,31 @@
   display: none;
 }
 
+.editorial-company {
+  padding-block: clamp(1.25rem, 2.6vw, 2.2rem);
+}
+
 .company-work {
   max-width: var(--editorial-body-width);
 }
 
-.company-entry {
-  margin-top: 1rem;
+.company-work-group {
+  margin-block-start: 1rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--hairline);
 }
 
-.company-entry h4 {
+.company-work-group > h4 {
+  margin: 0 0 0.4rem;
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.company-entry + .company-entry {
+  margin-block-start: 0.7rem;
+}
+
+.company-entry :is(h4, h5) {
   margin: 0 0 0.3rem;
   font-size: 1rem;
 }
@@ -331,7 +347,6 @@
 }
 .editorial-story .story-body {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(1.25rem, 4vw, 3.5rem);
   min-width: 0;
@@ -340,9 +355,20 @@
   border-top: 1px solid var(--hairline);
 }
 
+@media (min-width: 851px) {
+  .editorial-story .story-body:has(> .case-figure) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  #booking .story-copy {
+    max-width: 74ch;
+  }
+}
+
 .story-copy {
   display: grid;
-  gap: 1.1rem;
+  gap: 1rem;
+  max-width: var(--editorial-body-width);
   margin: 0;
 }
 
@@ -360,10 +386,8 @@
   overflow-wrap: anywhere;
 }
 
-.story-support {
-  display: grid;
-  gap: 1.25rem;
-  min-width: 0;
+.story-copy .story-limits {
+  margin-block-start: 0.4rem;
 }
 
 .story-navigation {
@@ -414,9 +438,6 @@
 }
 
 @media (max-width: 800px) {
-  .editorial-story .story-body {
-    grid-template-columns: 1fr;
-  }
   .editorial-skills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.35rem;
