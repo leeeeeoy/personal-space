@@ -84,21 +84,41 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
       ['simpatico', 'seoul-exchange', 'dozn'],
     )
     const [simpatico, seoul, dozn] = locale.experiences
-    const reporting = simpatico.work.find(({ id }) => id === 'reporting')
-    const kiosk = simpatico.work.find(({ id }) => id === 'fav')
+    const work = ({ workGroups }) =>
+      workGroups.flatMap(({ entries }) => entries)
+    const reporting = work(simpatico).find(({ id }) => id === 'reporting')
+    const kiosk = work(simpatico).find(({ id }) => id === 'fav')
+    const workIds = locale.experiences.flatMap(work).map(({ id }) => id)
+    assert.equal(new Set(workIds).size, workIds.length)
+    for (const [groupId, expected] of [
+      ['app-payments', ['clify-app', 'payment-retry']],
+      ['release-logging', ['delivery', 'cloudwatch-logs']],
+    ]) {
+      const group = simpatico.workGroups.find(({ id }) => id === groupId)
+      assert.deepEqual(
+        group.entries.map(({ id }) => id),
+        expected,
+      )
+    }
     assert.match(
       reporting.summary,
       /검사 당시의 팀|team each person belonged to on their assessment date/,
     )
     assert.match(
       reporting.summary,
-      /인원이 적은 팀은 결과를 가리|hid results for teams with too few participants/,
+      /인원이 적은 팀은 결과를 가(?:리|렸)|hid results for teams with too few participants/,
     )
     assert.match(kiosk.summary, /대기 중에만|only while idle/)
     assert.match(JSON.stringify(simpatico), /AWS Amplify/)
     assert.match(JSON.stringify(simpatico), /Fastlane.*Codemagic/)
-    assert.match(seoul.work[0].summary, /새 앱|pre-release Flutter/)
-    assert.match(seoul.work[0].summary, /같은 Android 기기|same Android device/)
+    assert.match(
+      work(seoul)[0].summary,
+      /새 (?:Flutter )?앱|pre-release Flutter/,
+    )
+    assert.match(
+      work(seoul)[0].summary,
+      /같은 Android 기기|same Android device/,
+    )
     assert.ok(locale.skillGroups[0].items.includes('SQL'))
     const delivery = locale.skillGroups.find(({ items }) =>
       items.includes('AWS Lambda'),
@@ -112,9 +132,9 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
       'Codemagic',
     ])
       assert.ok(delivery.items.includes(technology), technology)
-    assert.match(dozn.work[0].summary, /2022년 9월|September 2022/)
+    assert.match(work(dozn)[0].summary, /2022년 9월|September 2022/)
     assert.match(
-      dozn.work[1].summary,
+      work(dozn)[1].summary,
       /필요하지 않은 코드 계층|layers of code the team no longer needed/,
     )
     assert.deepEqual(
@@ -124,7 +144,7 @@ test('public portfolio keeps approved links and excludes unapproved details', ()
     const dog = locale.projects[0]
     assert.match(dog.highlights.join(' '), /WebP/)
     assert.doesNotMatch(JSON.stringify(dog), /10K\+|10,000|90%/)
-    assert.doesNotMatch(seoul.work[0].summary, /[0-9] MB|20%/)
+    assert.doesNotMatch(work(seoul)[0].summary, /[0-9] MB|20%/)
     assert.ok(!dog.skills.includes('Supabase'))
     assert.match(locale.projects[1].description, /Supabase/)
     for (const project of locale.projects) {

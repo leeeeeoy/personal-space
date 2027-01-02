@@ -35,7 +35,7 @@ test('both languages keep the same content structure, facts, and public links', 
     /01[016789][-. ]?\d{3,4}[-. ]?\d{4}/,
   )
   assert.match(
-    translations.en.experiences[1].work[0].summary,
+    translations.en.experiences[1].workGroups[0].entries[0].summary,
     /pre-release Flutter app/,
   )
 })
@@ -152,20 +152,41 @@ test('language links, metadata, and rendered pages work in both languages', asyn
       for (const [index, experience] of localContent.experiences.entries()) {
         const company = companies[index]
         assert.ok(company.includes(experience.company))
-        for (const { id, title, summary } of experience.work) {
-          assert.match(company, new RegExp(`id="${id}"`))
-          assert.ok(
-            company.includes(
-              renderToStaticMarkup(
-                createElement('h4', { id: `${id}-title` }, title),
+        const groups = company
+          .split('<div class="company-work-group">')
+          .slice(1)
+        assert.equal(groups.length, experience.workGroups.length)
+        for (const [
+          groupIndex,
+          { title, entries },
+        ] of experience.workGroups.entries()) {
+          const group = groups[groupIndex]
+          if (title) {
+            assert.ok(
+              group.startsWith(
+                renderToStaticMarkup(createElement('h4', null, title)),
               ),
-            ),
-          )
-          assert.ok(
-            company.includes(
-              renderToStaticMarkup(createElement('p', null, summary)),
-            ),
-          )
+            )
+          }
+          for (const entry of entries) {
+            assert.match(group, new RegExp(`id="${entry.id}"`))
+            assert.ok(
+              group.includes(
+                renderToStaticMarkup(
+                  createElement(
+                    title ? 'h5' : 'h4',
+                    { id: `${entry.id}-title` },
+                    entry.title,
+                  ),
+                ),
+              ),
+            )
+            assert.ok(
+              group.includes(
+                renderToStaticMarkup(createElement('p', null, entry.summary)),
+              ),
+            )
+          }
         }
       }
       for (const {
@@ -200,14 +221,13 @@ test('language links, metadata, and rendered pages work in both languages', asyn
         assert.ok(
           !(id === 'booking' ? panel : adjacent).includes(figureCaption),
         )
-        const reason = renderToStaticMarkup(
-          createElement('dd', null, reasoning),
-        )
-        assert.ok(panel.includes(reason), id)
-        for (const detail of [reasoning, implementation, verification]) {
+        let previousDetail = -1
+        for (const detail of [reasoning, verification, implementation]) {
           const proof = renderToStaticMarkup(createElement('dd', null, detail))
-          assert.ok(storySection.includes(proof), id)
+          const position = panel.indexOf(proof)
+          assert.ok(position > previousDetail, id)
           assert.equal(portfolio.split(proof).length, 2, id)
+          previousDetail = position
         }
         if (id === 'fifo') {
           assert.match(panel, /<strong>M1<\/strong>.*<strong>M5<\/strong>/)

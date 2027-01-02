@@ -43,11 +43,6 @@ function StoryRow({
   foldFigure: boolean
   onHashClick: MouseEventHandler<HTMLAnchorElement>
 }>) {
-  const sections = [
-    [labels.reasoning, story.reasoning],
-    [labels.implementation, story.implementation],
-    [labels.contribution, story.contribution],
-  ]
   const figure = <CaseExample id={story.id} example={story.example} />
 
   return (
@@ -82,26 +77,21 @@ function StoryRow({
         <div className="case-panel">
           <div className="story-body">
             <dl className="story-copy">
-              {sections.map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
+              <div>
+                <dt>{labels.reasoning}</dt>
+                <dd>{story.reasoning}</dd>
+              </div>
+              <div>
+                <dt>{labels.verification}</dt>
+                <dd>{story.verification}</dd>
+                <dd className="story-limits">{story.limits}</dd>
+              </div>
+              <div>
+                <dt>{labels.implementation}</dt>
+                <dd>{story.implementation}</dd>
+              </div>
             </dl>
-            <div className="story-support">
-              <dl className="story-copy">
-                <div>
-                  <dt>{labels.verification}</dt>
-                  <dd>{story.verification}</dd>
-                </div>
-                <div>
-                  <dt>{labels.limits}</dt>
-                  <dd>{story.limits}</dd>
-                </div>
-              </dl>
-              {foldFigure && figure}
-            </div>
+            {foldFigure && figure}
           </div>
           <nav className="story-navigation" aria-label={story.title}>
             {previous && (
@@ -144,18 +134,26 @@ function CompanyExperience({
       </header>
       <div className="company-work">
         <p className="company-summary">{experience.summary}</p>
-        {experience.work.map(({ id, title, summary }) => (
-          <section
-            className="company-entry"
-            id={id}
-            aria-labelledby={`${id}-title`}
-            tabIndex={-1}
-            key={id}
-          >
-            <h4 id={`${id}-title`}>{title}</h4>
-            <p>{summary}</p>
-          </section>
-        ))}
+        {experience.workGroups.map((group) => {
+          const EntryHeading = group.title ? 'h5' : 'h4'
+          return (
+            <div className="company-work-group" key={group.id}>
+              {group.title && <h4>{group.title}</h4>}
+              {group.entries.map(({ id, title, summary }) => (
+                <section
+                  className="company-entry"
+                  id={id}
+                  aria-labelledby={`${id}-title`}
+                  tabIndex={-1}
+                  key={id}
+                >
+                  <EntryHeading id={`${id}-title`}>{title}</EntryHeading>
+                  <p>{summary}</p>
+                </section>
+              ))}
+            </div>
+          )
+        })}
       </div>
     </article>
   )
