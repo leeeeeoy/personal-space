@@ -67,6 +67,11 @@
             "id": "delivery",
             "title": "앱과 서버 배포",
             "summary": "Fastlane과 Codemagic으로 Android·iOS 앱 빌드와 스토어 업로드, iOS 서명을 자동화했습니다. AWS 배포 알림을 개선하고 상담센터 서버가 배포 후 상태 점검을 통과하지 못하면 이전 버전으로 돌아가도록 했습니다."
+          },
+          {
+            "id": "cloudwatch-logs",
+            "title": "CloudWatch 로그 수집 경로 정리",
+            "summary": "서비스마다 로그를 모으는 방식이 달라 개발 환경의 서버 로그를 CloudWatch Logs에 모으고, 오류의 상세 기록을 한 번에 읽을 수 있도록 형식을 맞췄습니다. 로그 전송이 느려져도 앱의 요청 처리가 기다리지 않도록 설정했습니다. 전송 대기가 길어지면 일부 로그가 빠질 수 있어, 그 경우에는 서비스 응답을 우선했습니다. 상담센터 서버에서는 운영 배포 후 새 경로로 로그가 들어오는 것까지 확인했습니다."
           }
         ]
       },
@@ -490,6 +495,11 @@
             "id": "delivery",
             "title": "App and server releases",
             "summary": "I used Fastlane and Codemagic to automate Android and iOS builds, store uploads, and iOS signing. I improved AWS deployment alerts and made the counseling center server return to the previous version if it failed its post-deploy health check."
+          },
+          {
+            "id": "cloudwatch-logs",
+            "title": "Standardizing log collection with CloudWatch",
+            "summary": "The services collected logs in different ways. I moved their development logs to CloudWatch Logs and kept each error’s details together in a single event. I configured Docker so slow log delivery would not hold up app requests. If the buffer fills, some logs can be dropped. That trade-off favored keeping the app responsive. After deploying the change to the counseling center server, I confirmed that production logs reached the new destination."
           }
         ]
       },
